@@ -1,12 +1,13 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Avatar } from '../components/people';
+import { Shelf } from '../components/Shelf';
 import { Alert, Button, Cover, Dialog, Field, LoadError, Loading, Meter } from '../components/ui';
 import { api } from '../lib/api';
 import { today } from '../lib/dates';
 import { useAction, useLoad, useTitle } from '../lib/hooks';
 import { useProfile } from '../lib/session';
 import { byline } from '../lib/text';
+import type { PersonalBook } from '../lib/types';
 
 interface ReadingBook { _id: string; title: string; author: string; image_url: string; currentPage: number; page_count: number }
 interface Home {
@@ -33,59 +34,63 @@ function headline({ streak }: Home): [string, string] {
 
 export default function Start() {
   useTitle('Início');
-  const { _id: me, nome_completo, foto_perfil } = useProfile();
+  const { _id: me, nome_completo } = useProfile();
   const { data, error, loading, reload } = useLoad(me, () => api.get<Home>(`/engagement/${me}/home`));
+  const books = useLoad(me, () => api.get<PersonalBook[]>(`/books/${me}/with-loans`));
   const [goal, setGoal] = useState(false);
   const [paging, setPaging] = useState<ReadingBook | null>(null);
   if (loading) return <Loading />;
   if (!data) return <LoadError message={error!} retry={reload} />;
   const [title, detail] = headline(data);
   const { gettingStarted: first } = data;
-  const left = data.goal ? data.goal.target - data.goal.completed : 0;
   const [now, ...others] = data.reading;
   const todo = first.steps.filter((s) => !s.done);
   return (
     <>
-      <header className="hello">
-        <Avatar name={nome_completo} photo={foto_perfil} />
-        <div><p>Olá, {nome_completo.split(' ')[0]}</p><h1>{title}</h1></div>
-      </header>
-      <div className="desk">
-        <section className="now">
-          {now ? (
-            <>
-              <Link to={`/acervo/${now._id}`} tabIndex={-1} aria-hidden="true"><Cover src={now.image_url} title={now.title} size="l" /></Link>
+      <section className="wall">
+        <header>
+          <div><p>Olá, {nome_completo.split(' ')[0]}</p><h1>{title}</h1></div>
+          <p>{detail}</p>
+        </header>
+        <div className="board">
+          <div className="now">
+            {now ? (
+              <>
+                <Link to={`/acervo/${now._id}`} tabIndex={-1} aria-hidden="true"><Cover src={now.image_url} title={now.title} size="l" /></Link>
+                <div>
+                  <p>Lendo agora</p>
+                  <h2><Link to={`/acervo/${now._id}`}>{now.title}</Link></h2>
+                  <p>{now.author}</p>
+                  {now.page_count > 0
+                    ? <Meter label={`Página ${now.currentPage} de ${now.page_count}`} value={now.currentPage} max={now.page_count} />
+                    : now.currentPage > 0 && <p>Página {now.currentPage}</p>}
+                  <Button kind="primary" onClick={() => setPaging(now)}>Registrar páginas</Button>
+                </div>
+              </>
+            ) : (
               <div>
-                <p>Lendo agora</p>
-                <h2><Link to={`/acervo/${now._id}`}>{now.title}</Link></h2>
-                <p>{now.author}</p>
-                {now.page_count > 0
-                  ? <Meter label={`Página ${now.currentPage} de ${now.page_count}`} note={`${Math.round((now.currentPage / now.page_count) * 100)}%`} value={now.currentPage} max={now.page_count} />
-                  : now.currentPage > 0 && <p>Página {now.currentPage}</p>}
-                <Button kind="primary" onClick={() => setPaging(now)}>Registrar páginas</Button>
+                <h2>Qual vai ser o próximo livro?</h2>
+                <p>Abra um livro da estante e marque como Lendo.</p>
+                <Link className="btn primary" to="/acervo">Escolher um livro</Link>
               </div>
-            </>
-          ) : (
-            <div>
-              <h2>Qual vai ser o próximo livro?</h2>
-              <p>Escolha um da sua estante e marque como Lendo para acompanhar as páginas por aqui.</p>
-              <Link className="btn primary" to="/acervo">Escolher um livro</Link>
-            </div>
+            )}
+          </div>
+          <Shelf books={(books.data ?? []).filter((b) => b._id !== now?._id)} />
+        </div>
+      </section>
+      <div className="tally">
+        <section>
+          <div className="head"><h2>Meta de {data.year}</h2>{data.goal && <Button kind="quiet" onClick={() => setGoal(true)}>Mudar</Button>}</div>
+          {data.goal ? <GoalShelf {...data.goal} /> : (
+            <p>Você terminou {plural(data.completedThisYear, 'livro', 'livros')} este ano. Quantos quer ler? <Button onClick={() => setGoal(true)}>Definir meta</Button></p>
           )}
         </section>
-        <section className="panel">
-          <div className="head"><h2>Meta de {data.year}</h2>{data.goal && <Button kind="quiet" onClick={() => setGoal(true)}>Mudar</Button>}</div>
-          {data.goal ? (
-            <>
-              <p className="big"><b>{data.goal.completed}</b> de {plural(data.goal.target, 'livro', 'livros')}</p>
-              <Meter label={left > 0 ? `${left === 1 ? 'Falta' : 'Faltam'} ${plural(left, 'livro', 'livros')}` : 'Meta cumprida'} value={data.goal.completed} max={data.goal.target} />
-            </>
-          ) : <><p>Você terminou {plural(data.completedThisYear, 'livro', 'livros')} este ano. Quantos quer ler?</p><Button onClick={() => setGoal(true)}>Definir meta</Button></>}
+        <section>
+          <h2>Ritmo</h2>
           <dl className="pair">
             <div><dd>{data.pagesToday}</dd><dt>{data.pagesToday === 1 ? 'página hoje' : 'páginas hoje'}</dt></div>
             <div><dd>{data.pagesWeek}</dd><dt>em 7 dias</dt></div>
           </dl>
-          <p className="muted">{detail}</p>
         </section>
       </div>
       {others.length > 0 && (
@@ -119,8 +124,21 @@ export default function Start() {
         </section>
       )}
       <Tips />
-      {paging && <PagesDialog book={paging} onClose={() => setPaging(null)} onSaved={async () => { await reload(); setPaging(null); }} />}
+      {paging && <PagesDialog book={paging} onClose={() => setPaging(null)} onSaved={async () => { await Promise.all([reload(), books.reload()]); setPaging(null); }} />}
       {goal && <GoalDialog year={data.year} target={data.goal?.target} onClose={() => setGoal(false)} onSaved={async () => { await reload(); setGoal(false); }} />}
+    </>
+  );
+}
+
+/** Cada livro da meta é um lugar na prateleira: os terminados estão em pé, os outros são vagas. */
+function GoalShelf({ target, completed }: { target: number; completed: number }) {
+  const left = target - completed;
+  const text = `${completed} de ${plural(target, 'livro', 'livros')}. ${left > 0 ? `${left === 1 ? 'Falta' : 'Faltam'} ${left}.` : 'Meta cumprida.'}`;
+  if (target > 30) return <Meter big label={text} value={completed} max={target} />;
+  return (
+    <>
+      <div className="slots" aria-hidden="true">{Array.from({ length: target }, (_, i) => <i key={i} className={i < completed ? 'on' : ''} />)}</div>
+      <p>{text}</p>
     </>
   );
 }

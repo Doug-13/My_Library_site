@@ -1,4 +1,4 @@
-import '@fontsource-variable/roboto';
+import '@fontsource-variable/archivo/wdth.css';
 import { lazy, StrictMode, Suspense, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom';

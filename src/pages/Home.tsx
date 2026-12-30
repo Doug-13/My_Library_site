@@ -5,14 +5,14 @@ const PLAY = 'https://play.google.com/store/apps/details?id=com.doug.MyLibrary';
 
 // Lombadas da ilustração: [título, largura, altura, cor de fundo, cor do texto]
 const LEFT: [string, number, number, string, string][] = [
-  ['Dom Casmurro', 46, 300, '#F3D00F', '#111827'],
-  ['Iracema', 34, 262, '#B9432F', '#fff'],
+  ['Dom Casmurro', 46, 300, '#2D3436', '#fff'],
+  ['Iracema', 34, 262, '#A33A28', '#fff'],
   ['O Cortiço', 54, 322, '#F4EFE2', '#2D3436'],
   ['Helena', 32, 278, '#2F6F73', '#fff'],
 ];
 const RIGHT: [string, number, number, string, string][] = [
   ['Os Sertões', 62, 330, '#1F4E5F', '#fff'],
-  ['Senhora', 36, 270, '#F3D00F', '#111827'],
+  ['Senhora', 36, 270, '#4A3F6B', '#fff'],
   ['Quincas Borba', 44, 306, '#F4EFE2', '#2D3436'],
 ];
 const FLOOR = 370;
@@ -78,7 +78,7 @@ export default function Home() {
             <p>Cuide da sua estante e dos empréstimos da biblioteca da sua escola, do seu bairro ou da sua instituição.</p>
             <p className="actions">
               <Link className="btn primary" to="/entrar?novo=1">Criar conta grátis</Link>
-              <a className="btn onink" href={PLAY}>Baixar o app</a>
+              <a className="btn plain" href={PLAY}>Baixar o app</a>
             </p>
           </div>
           <Shelf />

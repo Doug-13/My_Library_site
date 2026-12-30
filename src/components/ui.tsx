@@ -120,8 +120,8 @@ export function Tag({ tone = 'neutral', children }: { tone?: 'neutral' | 'good' 
 }
 
 /** Livro sem capa ganha sempre a mesma cor de tecido, tirada do título. */
-const CLOTH = ['#1f4e5f', '#a33a28', '#2f6f73', '#7a5a12', '#4a3f6b', '#2d3436'];
-const cloth = (title: string) => CLOTH[[...title].reduce((n, c) => (n * 31 + c.charCodeAt(0)) >>> 0, 7) % CLOTH.length];
+const CLOTH = ['#1f4e5f', '#a33a28', '#2f6f73', '#27583c', '#4a3f6b', '#2d3436'];
+export const cloth = (title: string) => CLOTH[[...title].reduce((n, c) => (n * 31 + c.charCodeAt(0)) >>> 0, 7) % CLOTH.length];
 
 export function Cover({ src, title, size = 'm' }: { src?: string; title: string; size?: 's' | 'c' | 'm' | 'l' }) {
   // edge=curl: o Google desenha uma dobra no canto da capa.
