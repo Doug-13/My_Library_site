@@ -5,7 +5,7 @@ const PLAY = 'https://play.google.com/store/apps/details?id=com.doug.MyLibrary';
 
 // Lombadas da ilustração: [título, largura, altura, cor de fundo, cor do texto]
 const LEFT: [string, number, number, string, string][] = [
-  ['Dom Casmurro', 46, 300, '#2D3436', '#fff'],
+  ['Dom Casmurro', 46, 300, '#F3D00F', '#111827'],
   ['Iracema', 34, 262, '#A33A28', '#fff'],
   ['O Cortiço', 54, 322, '#F4EFE2', '#2D3436'],
   ['Helena', 32, 278, '#2F6F73', '#fff'],
@@ -34,7 +34,7 @@ function Spines({ books, x }: { books: typeof LEFT; x: number }) {
 }
 
 /** Prateleira com um vão: o livro que falta está emprestado, e a ficha diz com quem. */
-function Shelf() {
+export function Shelf() {
   return (
     <svg className="shelf" viewBox="0 0 520 430" role="img" aria-label="Prateleira de livros com um espaço vazio; no lugar do livro, uma ficha mostra para quem ele foi emprestado e quando volta.">
       <Spines books={LEFT} x={14} />

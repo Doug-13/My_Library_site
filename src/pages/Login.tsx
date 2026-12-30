@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { Alert, Button, Field } from '../components/ui';
 import { useAction, useTitle } from '../lib/hooks';
 import { useSession } from '../lib/session';
+import { Shelf } from './Home';
 
 export default function Login() {
   const [params] = useSearchParams();
@@ -25,7 +26,11 @@ export default function Login() {
 
   return (
     <main className="login">
-      <Link to="/" className="brand"><img src="/logo.png" alt="" width="44" height="44" />Bibliotech</Link>
+      <div className="aside">
+        <Link to="/" className="brand"><img src="/logo.png" alt="" width="44" height="44" />Bibliotech</Link>
+        <p>Sua estante, seus empréstimos e suas leituras em um lugar só.</p>
+        <Shelf />
+      </div>
       <form onSubmit={(e) => { e.preventDefault(); void submit(); }}>
         <h1>{title}</h1>
         {mode === 'in' && <p className="muted">Use a mesma conta do app.</p>}

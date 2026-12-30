@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Shelf } from '../components/Shelf';
-import { Alert, Button, Cover, Dialog, Field, LoadError, Loading, Meter } from '../components/ui';
+import { Alert, Button, Cover, coverUrl, Dialog, Field, LoadError, Loading, Meter } from '../components/ui';
 import { api } from '../lib/api';
 import { today } from '../lib/dates';
 import { useAction, useLoad, useTitle } from '../lib/hooks';
@@ -48,6 +48,7 @@ export default function Start() {
   return (
     <>
       <section className="wall">
+        {now?.image_url && <img key={now.image_url} className="glow" src={coverUrl(now.image_url)} alt="" onError={(e) => { e.currentTarget.hidden = true; }} />}
         <header>
           <div><p>Olá, {nome_completo.split(' ')[0]}</p><h1>{title}</h1></div>
           <p>{detail}</p>
@@ -81,7 +82,7 @@ export default function Start() {
       <div className="tally">
         <section>
           <div className="head"><h2>Meta de {data.year}</h2>{data.goal && <Button kind="quiet" onClick={() => setGoal(true)}>Mudar</Button>}</div>
-          {data.goal ? <GoalShelf {...data.goal} /> : (
+          {data.goal ? <GoalShelf {...data.goal} books={books.data ?? []} /> : (
             <p>Você terminou {plural(data.completedThisYear, 'livro', 'livros')} este ano. Quantos quer ler? <Button onClick={() => setGoal(true)}>Definir meta</Button></p>
           )}
         </section>
@@ -130,14 +131,20 @@ export default function Start() {
   );
 }
 
-/** Cada livro da meta é um lugar na prateleira: os terminados estão em pé, os outros são vagas. */
-function GoalShelf({ target, completed }: { target: number; completed: number }) {
+/** Cada livro da meta é um lugar: os terminados mostram a capa, os outros são vagas. */
+function GoalShelf({ year, target, completed, books }: { year: number; target: number; completed: number; books: PersonalBook[] }) {
   const left = target - completed;
   const text = `${completed} de ${plural(target, 'livro', 'livros')}. ${left > 0 ? `${left === 1 ? 'Falta' : 'Faltam'} ${left}.` : 'Meta cumprida.'}`;
   if (target > 30) return <Meter big label={text} value={completed} max={target} />;
+  const finished = books.filter((b) => b.status === 'lido' && (b.readingEndDate ?? String(year)).startsWith(String(year)));
   return (
     <>
-      <div className="slots" aria-hidden="true">{Array.from({ length: target }, (_, i) => <i key={i} className={i < completed ? 'on' : ''} />)}</div>
+      <div className="slots" aria-hidden="true">
+        {Array.from({ length: target }, (_, i) => {
+          const book = i < completed ? finished[i] : undefined;
+          return book ? <Cover key={i} src={book.image_url} title={book.title} /> : <i key={i} className={i < completed ? 'on' : ''} />;
+        })}
+      </div>
       <p>{text}</p>
     </>
   );

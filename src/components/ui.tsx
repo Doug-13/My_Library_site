@@ -123,9 +123,11 @@ export function Tag({ tone = 'neutral', children }: { tone?: 'neutral' | 'good' 
 const CLOTH = ['#1f4e5f', '#a33a28', '#2f6f73', '#27583c', '#4a3f6b', '#2d3436'];
 export const cloth = (title: string) => CLOTH[[...title].reduce((n, c) => (n * 31 + c.charCodeAt(0)) >>> 0, 7) % CLOTH.length];
 
+// edge=curl: o Google desenha uma dobra no canto da capa.
+export const coverUrl = (src?: string) => src?.replace(/^http:/, 'https:').replace(/&edge=curl/, '');
+
 export function Cover({ src, title, size = 'm' }: { src?: string; title: string; size?: 's' | 'c' | 'm' | 'l' }) {
-  // edge=curl: o Google desenha uma dobra no canto da capa.
-  const url = src?.replace(/^http:/, 'https:').replace(/&edge=curl/, '');
+  const url = coverUrl(src);
   return (
     <span className={`cover ${size}`} style={{ backgroundColor: cloth(title) }} aria-hidden="true">
       <span>{title}</span>
