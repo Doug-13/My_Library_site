@@ -21,7 +21,7 @@ export default function MyBooks() {
   const [status, setStatus] = useState<ReadingStatus | 'todos' | 'emprestado'>('todos');
   const [shelf, setShelf] = useState('');
   const [limit, setLimit] = useState(STEP);
-  const [form, setForm] = useState(false);
+  const [form, setForm] = useState(params.has('novo'));
 
   const shelves = useMemo(
     () => [...new Set((books ?? []).map((b) => b.prateleira?.trim()).filter((s): s is string => !!s))].sort((a, b) => a.localeCompare(b, 'pt-BR')),
@@ -59,17 +59,19 @@ export default function MyBooks() {
             <Chips label="Situação" value={status} onChange={setStatus} options={[['todos', 'Todos'], ...STATUS, ['emprestado', 'Emprestados']]} />
           </div>
           {shown.length === 0 && <p className="muted">Nenhum livro com esses filtros.</p>}
-          <ul className="grid">
+          <ul className={shown.length <= 6 ? 'grid few' : 'grid'}>
             {shown.slice(0, limit).map((b) => {
               const loan = openLoan(b);
               return (
                 <li key={b._id}>
                   <Link to={`/acervo/${b._id}`}>
                     <Cover src={b.image_url} title={b.title} />
+                    <span className="bookinfo">
                     <strong>{b.title}</strong>
                     <small>{b.author}</small>
                     {loan ? <Tag tone={loan.returnDate.slice(0, 10) < today() ? 'bad' : 'warn'}>Com {loan.borrowerName}</Tag>
                       : b.status && b.status !== 'não lido' && <Tag tone={b.status === 'lido' ? 'good' : 'info'}>{b.status === 'lido' ? 'Lido' : 'Lendo'}</Tag>}
+                    </span>
                   </Link>
                 </li>
               );

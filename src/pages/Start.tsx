@@ -76,24 +76,25 @@ export default function Start() {
               </div>
             )}
           </div>
-          <Shelf books={(books.data ?? []).filter((b) => b._id !== now?._id)} />
+          {books.data && <Shelf books={books.data.filter((b) => b._id !== now?._id)} />}
+          <div className="tally">
+            <section>
+              <div className="head"><h2>Meta de {data.year}</h2>{data.goal && <Button kind="quiet" onClick={() => setGoal(true)}>Mudar</Button>}</div>
+              {data.goal ? <GoalShelf {...data.goal} books={books.data ?? []} /> : (
+                <p>Você terminou {plural(data.completedThisYear, 'livro', 'livros')} este ano. Quantos quer ler? <Button onClick={() => setGoal(true)}>Definir meta</Button></p>
+              )}
+            </section>
+            <section>
+              <h2>Ritmo</h2>
+              <dl className="pair">
+                <div><dd>{data.pagesToday}</dd><dt>{data.pagesToday === 1 ? 'página hoje' : 'páginas hoje'}</dt></div>
+                <div><dd>{data.pagesWeek}</dd><dt>em 7 dias</dt></div>
+              </dl>
+            </section>
+          </div>
         </div>
       </section>
-      <div className="tally">
-        <section>
-          <div className="head"><h2>Meta de {data.year}</h2>{data.goal && <Button kind="quiet" onClick={() => setGoal(true)}>Mudar</Button>}</div>
-          {data.goal ? <GoalShelf {...data.goal} books={books.data ?? []} /> : (
-            <p>Você terminou {plural(data.completedThisYear, 'livro', 'livros')} este ano. Quantos quer ler? <Button onClick={() => setGoal(true)}>Definir meta</Button></p>
-          )}
-        </section>
-        <section>
-          <h2>Ritmo</h2>
-          <dl className="pair">
-            <div><dd>{data.pagesToday}</dd><dt>{data.pagesToday === 1 ? 'página hoje' : 'páginas hoje'}</dt></div>
-            <div><dd>{data.pagesWeek}</dd><dt>em 7 dias</dt></div>
-          </dl>
-        </section>
-      </div>
+      <div className="duo">
       {others.length > 0 && (
         <section>
           <h2>Também na mesa</h2>
@@ -124,6 +125,7 @@ export default function Start() {
           </ul>
         </section>
       )}
+      </div>
       <Tips />
       {paging && <PagesDialog book={paging} onClose={() => setPaging(null)} onSaved={async () => { await Promise.all([reload(), books.reload()]); setPaging(null); }} />}
       {goal && <GoalDialog year={data.year} target={data.goal?.target} onClose={() => setGoal(false)} onSaved={async () => { await reload(); setGoal(false); }} />}
@@ -207,13 +209,17 @@ function Tips() {
   if (loading) return <section><h2>Indicações para você</h2><Loading /></section>;
   if (!data) return <section><h2>Indicações para você</h2><LoadError message={error!} retry={reload} /></section>;
   const shelf = (title: string, tips: Tip[]) => tips.length > 0 && (
-    <section>
+    <section className={tips.length > 6 ? 'whole' : ''}>
       <h2>{title}</h2>
-      <ul className="grid tips">
+      <ul className={tips.length <= 6 ? 'grid few' : 'grid tips'}>
         {tips.map((t, i) => (
           <li key={t.googleId ?? i}>
             <button type="button" onClick={() => setOpen(t)}>
-              <Cover src={t.thumbnail} title={t.title} /><strong>{t.title}</strong><small>{byline(t.authors)}</small>
+              <Cover src={t.thumbnail} title={t.title} />
+              <span className="bookinfo">
+                <strong>{t.title}</strong><small>{byline(t.authors)}</small>
+                {tips.length <= 6 && (t.description || t.reason) && <span className="blurb">{t.description || t.reason}</span>}
+              </span>
             </button>
           </li>
         ))}
@@ -223,8 +229,10 @@ function Tips() {
   return (
     <>
       {data.needsGenres && <section><h2>Indicações para você</h2><p><Link to="/perfil">Conte de quais gêneros você gosta</Link> para receber indicações.</p></section>}
-      {shelf('Indicações para você', data.mine)}
-      {shelf('Nas estantes de outros leitores', data.others)}
+      <div className="duo">
+        {shelf('Indicações para você', data.mine)}
+        {shelf('Nas estantes de outros leitores', data.others)}
+      </div>
       {open && <TipDialog key={open.title} tip={open} onClose={() => setOpen(null)} />}
     </>
   );

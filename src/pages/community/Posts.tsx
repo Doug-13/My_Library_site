@@ -18,12 +18,14 @@ export function Posts({ community, manager }: { community: Community; manager: b
   return (
     <div className="feed">
       {member && <NewPost url={url} onSaved={async () => { if (page === 1) await reload(); else setPage(1); }} />}
+      <div>
       {loading ? <Loading /> : !data ? <LoadError message={error!} retry={reload} /> : data.data.length === 0 ? <Empty title="Nenhuma publicação ainda" /> : (
         <>
           <ul>{data.data.map((p) => <Post key={p._id} post={p} url={`${url}/${p._id}`} member={member} manager={manager} onChange={reload} />)}</ul>
           <Pager page={page} pageSize={PER_PAGE} total={data.meta.total} onPage={setPage} />
         </>
       )}
+      </div>
     </div>
   );
 }
