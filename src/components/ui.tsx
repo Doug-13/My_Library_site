@@ -103,6 +103,12 @@ export function LoadError({ message, retry }: { message: string; retry: () => vo
 export function Empty({ title, children }: { title: string; children?: ReactNode }) {
   return (
     <div className="empty">
+      <svg viewBox="0 0 168 96" aria-hidden="true">
+        <path fill="#1f4e5f" d="M22 14h18v70H22z" /><path fill="#f3d00f" d="M42 26h14v58H42z" /><path fill="#a33a28" d="M58 8h22v76H58z" />
+        <path fill="#2f6f73" d="m101 24 15-5 21 61-15 5z" />
+        <path fill="#fff" opacity=".45" d="M25 24h12v3H25zM25 70h12v3H25zM61 20h16v3H61zM61 68h16v3H61zM45 36h8v3h-8z" />
+        <path fill="#8a5a34" d="M4 84h160v7H4z" />
+      </svg>
       <h2>{title}</h2>
       {children}
     </div>
@@ -113,11 +119,15 @@ export function Tag({ tone = 'neutral', children }: { tone?: 'neutral' | 'good' 
   return <span className={`tag ${tone}`}>{children}</span>;
 }
 
+/** Livro sem capa ganha sempre a mesma cor de tecido, tirada do título. */
+const CLOTH = ['#1f4e5f', '#a33a28', '#2f6f73', '#7a5a12', '#4a3f6b', '#2d3436'];
+const cloth = (title: string) => CLOTH[[...title].reduce((n, c) => (n * 31 + c.charCodeAt(0)) >>> 0, 7) % CLOTH.length];
+
 export function Cover({ src, title, size = 'm' }: { src?: string; title: string; size?: 's' | 'c' | 'm' | 'l' }) {
   // edge=curl: o Google desenha uma dobra no canto da capa.
   const url = src?.replace(/^http:/, 'https:').replace(/&edge=curl/, '');
   return (
-    <span className={`cover ${size}`} aria-hidden="true">
+    <span className={`cover ${size}`} style={{ backgroundColor: cloth(title) }} aria-hidden="true">
       <span>{title}</span>
       {url && <img key={url} src={url} alt="" loading="lazy" onError={(e) => { e.currentTarget.hidden = true; }} />}
     </span>

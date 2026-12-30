@@ -61,7 +61,7 @@ function Reading({ me }: { me: string }) {
         <div><dd>{books.length}</dd><dt>livros na estante</dt></div>
         <div><dd>{stats.booksCompleted}</dd><dt>terminados</dt></div>
         <div><dd>{stats.pagesRead.toLocaleString('pt-BR')}</dd><dt>páginas lidas</dt></div>
-        <div><dd>{stats.currentStreak}</dd><dt>dias seguidos</dt></div>
+        <div><dd>{stats.currentStreak}</dd><dt>{stats.currentStreak === 1 ? 'dia seguido' : 'dias seguidos'}</dt></div>
       </dl>
       <div className="two">
         <section>
