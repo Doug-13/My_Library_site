@@ -4,6 +4,7 @@ import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom';
 import { Shell } from './components/Shell';
 import { Button, Empty, LoadError, Loading } from './components/ui';
+import { NoticesProvider } from './lib/notices';
 import { SessionProvider, useSession } from './lib/session';
 import Home from './pages/Home';
 import Login from './pages/Login';
@@ -11,6 +12,9 @@ import './styles.css';
 
 const MyBooks = lazy(() => import('./pages/MyBooks'));
 const MyLoans = lazy(() => import('./pages/MyLoans'));
+const Friends = lazy(() => import('./pages/Friends'));
+const PersonPage = lazy(() => import('./pages/PersonPage'));
+const Notices = lazy(() => import('./pages/Notices'));
 const Libraries = lazy(() => import('./pages/Libraries'));
 const LibraryLayout = lazy(() => import('./pages/library/Layout'));
 const Dashboard = lazy(() => import('./pages/library/Dashboard'));
@@ -52,7 +56,7 @@ function Member() {
   if (state.status === 'loading') return <Starting />;
   if (state.status === 'error') return <Failed />;
   if (state.status === 'out') return <Navigate to="/entrar" replace state={{ from: location.pathname + location.search }} />;
-  return <Suspense fallback={<Loading />}><Outlet /></Suspense>;
+  return <NoticesProvider><Suspense fallback={<Loading />}><Outlet /></Suspense></NoticesProvider>;
 }
 
 function Failed() {
@@ -80,6 +84,9 @@ createRoot(document.getElementById('root')!).render(
             <Route element={<Framed />}>
               <Route path="acervo" element={<MyBooks />} />
               <Route path="emprestimos" element={<MyLoans />} />
+              <Route path="amigos" element={<Friends />} />
+              <Route path="pessoas/:personId" element={<PersonPage />} />
+              <Route path="avisos" element={<Notices />} />
               <Route path="bibliotecas" element={<Libraries />} />
             </Route>
             <Route path="b/:libraryId" element={<LibraryLayout />}>

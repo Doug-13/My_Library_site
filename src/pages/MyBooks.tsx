@@ -1,23 +1,24 @@
 import { useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { BookLookup } from '../components/BookLookup';
 import { Alert, Button, Chips, Confirm, Cover, Dialog, Empty, Field, LoadError, Loading, Search, Select, Tag, TextArea } from '../components/ui';
 import { api } from '../lib/api';
 import { addDays, formatDay, today } from '../lib/dates';
 import { useAction, useLoad, useTitle } from '../lib/hooks';
 import { useProfile } from '../lib/session';
+import { fold, known } from '../lib/text';
 import type { PersonalBook, ReadingStatus } from '../lib/types';
 
 const STATUS: [ReadingStatus, string][] = [['não lido', 'Não lido'], ['lendo', 'Lendo'], ['lido', 'Lido']];
 const STEP = 60;
-const clean = (v?: string) => (!v || ['N/A', 'Desconhecido', 'Sem descrição'].includes(v) ? '' : v);
-const fold = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 export const openLoan = (b: PersonalBook) => b.loans.find((l) => l.status === 'Pendente');
 
 export default function MyBooks() {
   useTitle('Meus livros');
   const { _id: me } = useProfile();
   const { data: books, error, loading, reload } = useLoad(me, () => api.get<PersonalBook[]>(`/books/${me}/with-loans`));
-  const [q, setQ] = useState('');
+  const [params] = useSearchParams();
+  const [q, setQ] = useState(params.get('q') ?? '');
   const [status, setStatus] = useState<ReadingStatus | 'todos' | 'emprestado'>('todos');
   const [shelf, setShelf] = useState('');
   const [limit, setLimit] = useState(STEP);
@@ -88,10 +89,10 @@ function BookDialog({ book, shelves, onClose, onSaved }: { book?: PersonalBook; 
   const [f, setF] = useState({
     title: book?.title ?? '',
     author: book?.author ?? '',
-    isbn: clean(book?.isbn),
-    publisher: clean(book?.publisher),
-    publishedDate: clean(book?.publishedDate),
-    description: clean(book?.description),
+    isbn: known(book?.isbn),
+    publisher: known(book?.publisher),
+    publishedDate: known(book?.publishedDate),
+    description: known(book?.description),
     image_url: book?.image_url ?? '',
     page_count: book?.page_count ?? 0,
     genre: book?.genre ?? '',

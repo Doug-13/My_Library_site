@@ -1,5 +1,6 @@
 /* Cores do app (src/pages/Theme do MyLibrary_Front_). Amarelo só na ação principal e em destaques. */
 :root {
+  --side: max(4vw, 16px, (100vw - 1240px) / 2);
   color-scheme: light dark;
   --yellow: #f3d00f; --on-yellow: #111827;
   --soft: light-dark(#fff6c7, #3a3208); --soft-text: light-dark(#7a6200, #f3d00f);
@@ -56,15 +57,15 @@ dialog footer { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 
 .picks button { width: 100%; display: flex; align-items: center; gap: 12px; text-align: left; border: 0; background: none; padding: 8px; border-radius: 10px; } .picks button > span:last-child { display: grid; } .picks button:hover { background: var(--soft); }
 .note { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; background: var(--soft); border-radius: 12px; padding: 10px 14px; margin-bottom: 14px; } .note .btn.quiet { color: var(--text); text-decoration: underline; }
 
-.topbar { display: flex; align-items: center; gap: 8px 24px; padding: 10px max(4vw, 16px); background: var(--surface); border-bottom: 1px solid var(--border); }
+.topbar { display: flex; align-items: center; gap: 8px 24px; padding: 10px var(--side); background: var(--surface); border-bottom: 1px solid var(--border); }
 .brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 900; font-size: 19px; color: inherit; text-decoration: none; } .brand img { border-radius: 50%; background: #fff; }
 .topbar nav, .libbar nav { display: flex; gap: 4px; overflow-x: auto; } .topbar nav a, .libbar nav a { padding: 10px 14px; border-radius: 22px; color: inherit; text-decoration: none; font-weight: 600; white-space: nowrap; }
 .topbar nav a, .libbar nav a { flex: none; }
 .topbar nav a:hover { background: var(--alt); } .topbar nav a.active { background: var(--soft); color: var(--soft-text); }
 .who { margin-left: auto; display: flex; align-items: center; gap: 12px; font-weight: 600; } .who button { border: 0; background: none; color: var(--link); min-height: 44px; }
-.libbar { display: flex; align-items: center; gap: 6px 24px; padding: 8px max(4vw, 16px); background: var(--ink); color: #fff; } .libbar strong { font-size: 17px; }
+.libbar { display: flex; align-items: center; gap: 6px 24px; padding: 8px var(--side); background: var(--ink); color: #fff; } .libbar strong { font-size: 17px; }
 .libbar nav a:hover { background: rgb(255 255 255 / .1); } .libbar nav a.active { background: var(--yellow); color: var(--on-yellow); }
-.page { max-width: 1240px; margin: 0 auto; padding: 28px max(4vw, 16px) 64px; } .page section { margin-top: 32px; }
+.page { padding: 28px var(--side) 64px; } .page section { margin-top: 32px; }
 .head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; } .count { color: var(--muted); font-weight: 500; }
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; } .back { margin: 0 0 14px; }
 .filters { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; } .filters .search { flex: 1 1 280px; } .filters select { width: auto; max-width: 100%; }
@@ -88,12 +89,25 @@ table { width: 100%; border-collapse: collapse; margin-top: 8px; } th { text-ali
 .login, .starting { min-height: 100dvh; display: grid; place-content: center; justify-items: center; gap: 24px; padding: 24px 16px; } .login form { width: min(400px, calc(100vw - 32px)); background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 28px; } .login h1 { margin-bottom: 14px; } .login .btn { width: 100%; margin-top: 10px; }
 .switch { display: flex; justify-content: space-between; margin: 14px 0 0; } .switch button { border: 0; background: none; color: var(--link); padding: 10px 0; } .starting .loading { padding: 0; margin: 0; }
 
+/* Pessoas e avisos */
+.avatar { position: relative; flex: none; display: inline-grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; overflow: hidden; background: var(--soft); color: var(--soft-text); font-weight: 800; } .avatar img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.avatar.s { width: 32px; height: 32px; font-size: 14px; } .avatar.l { width: 112px; height: 112px; font-size: 44px; }
+.me { display: flex; align-items: center; gap: 8px; color: inherit; text-decoration: none; }
+.bell { position: relative; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; color: inherit; } .bell:hover { background: var(--alt); } .bell.active { background: var(--soft); color: var(--soft-text); }
+.bell b { position: absolute; top: 2px; right: 0; min-width: 20px; padding: 0 5px; border-radius: 10px; background: #c62f3f; color: #fff; font-size: 12px; line-height: 20px; text-align: center; }
+.people { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(400px, 100%), 1fr)); gap: 0 48px; margin-top: 12px; }
+.people li { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--border); } .people li > a { flex: 1; display: flex; align-items: center; gap: 12px; color: inherit; text-decoration: none; } .people li > a:hover strong { text-decoration: underline; }
+.follow { flex: none; }
+.personhead { display: flex; flex-wrap: wrap; align-items: center; gap: 24px; } .personhead > div { flex: 1 1 260px; } .personhead p { margin: 6px 0 0; max-width: 65ch; } .tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.notices { margin-top: 12px; } .notices button { width: 100%; display: flex; align-items: center; gap: 14px; padding: 12px; border: 0; border-bottom: 1px solid var(--border); background: none; text-align: left; } .notices button:hover { background: var(--alt); } .notices .new { background: var(--soft); font-weight: 700; }
+.journal li { padding: 12px 0; border-bottom: 1px solid var(--border); } .journal p { margin: 0 0 4px; white-space: pre-wrap; overflow-wrap: anywhere; }
+
 /* Página inicial */
 .hero { background: #2d3436; color: #fff; color-scheme: dark; overflow: hidden; } .hero .topbar { background: none; border: 0; justify-content: space-between; padding-block: 16px; } .hero .btn.plain { background: none; color: #fff; border-color: #7b868a; }
-.hero-body { max-width: 1240px; margin: 0 auto; padding: 24px max(4vw, 16px) 0; display: grid; grid-template-columns: 1fr 1.1fr; gap: 40px; align-items: center; } .hero h1 { font-size: clamp(38px, 6vw, 64px); line-height: 1.02; } .hero p { font-size: 19px; max-width: 34ch; color: #e3e7e8; } .hero .actions { max-width: none; margin-top: 28px; }
+.hero-body { padding: 24px var(--side) 0; display: grid; grid-template-columns: 1fr 1.1fr; gap: 40px; align-items: center; } .hero h1 { font-size: clamp(38px, 6vw, 64px); line-height: 1.02; } .hero p { font-size: 19px; max-width: 34ch; color: #e3e7e8; } .hero .actions { max-width: none; margin-top: 28px; }
 .btn.onink { background: none; color: #fff; border-color: #7b868a; } .btn.onink:hover { background: rgb(255 255 255 / .1) !important; } .shelf { width: 100%; height: auto; display: block; font-family: inherit; }
-.ways { display: grid; grid-template-columns: 1fr 1.3fr; } .ways article { padding: clamp(32px, 5vw, 72px) max(4vw, 16px); } .ways h2 { font-size: 30px; font-weight: 900; } .ways p { font-size: 18px; max-width: 46ch; } .ways li { padding: 12px 0; border-top: 1px solid var(--border); } .ways .real { background: var(--yellow); color: var(--on-yellow); } .ways .real li { border-color: rgb(17 24 39 / .25); }
-.foot { padding: 24px max(4vw, 16px); background: #2d3436; color: #e3e7e8; }
+.ways { display: grid; grid-template-columns: 1fr 1.3fr; } .ways article { padding: clamp(32px, 5vw, 72px) max(4vw, 16px); } .ways article:first-child { padding-left: var(--side); } .ways article:last-child { padding-right: var(--side); } .ways h2 { font-size: 30px; font-weight: 900; } .ways p { font-size: 18px; max-width: 46ch; } .ways li { padding: 12px 0; border-top: 1px solid var(--border); } .ways .real { background: var(--yellow); color: var(--on-yellow); } .ways .real li { border-color: rgb(17 24 39 / .25); }
+.foot { padding: 24px var(--side); background: #2d3436; color: #e3e7e8; }
 
 @media (max-width: 760px) {
   .topbar { flex-wrap: wrap; } .topbar nav { order: 3; width: 100%; margin-inline: -6px; } .topbar nav a, .libbar nav a { padding-inline: 11px; font-size: 15px; } .libbar { flex-direction: column; align-items: stretch; }

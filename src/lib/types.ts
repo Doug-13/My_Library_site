@@ -148,3 +148,52 @@ export interface Member {
   email: string;
   photo: string;
 }
+
+// ===== Pessoas =====
+export type ShelfVisibility = 'public' | 'friends' | 'private';
+export interface Person {
+  _id: string;
+  nome_completo: string;
+  username?: string;
+  foto_perfil?: string;
+  sobremim?: string;
+  generos_favoritos?: string[];
+  visibilidade_biblioteca?: ShelfVisibility;
+}
+export interface Connection {
+  /** isFollowing: eu sigo. isFollowedByMe: na API, quer dizer que a pessoa me segue. */
+  user: Person & { isFollowing: boolean; isFollowedByMe: boolean; isMutual: boolean };
+}
+export interface Notice {
+  _id: string;
+  recipient_id: string;
+  created_at: string;
+  user_id?: string;
+  messageType: string;
+  message?: string;
+  /** Id do desafio ou da comunidade. */
+  challenge_id?: string | null;
+  nome_completo?: string;
+  foto_perfil?: string;
+  titleBook?: string;
+  titleChallenge?: string;
+  status?: 'read' | 'unread';
+  read_at?: string | null;
+}
+export interface Badge { code: string; name: string; description: string; category: string; rarity: string; icon?: string }
+export interface Summary {
+  points: number;
+  booksAdded: number;
+  booksCompleted: number;
+  pagesRead: number;
+  friendsCount: number;
+  currentStreak: number;
+}
+export interface JournalEntry {
+  _id: string;
+  type: 'comment' | 'highlight' | 'scribble' | 'memory';
+  visibility: 'public' | 'private';
+  content: string;
+  page?: number;
+  createdAt: string;
+}

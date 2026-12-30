@@ -36,3 +36,9 @@ export function dueText(dueDate: string, now = today()): string {
   if (n === 1) return 'Vence amanhã';
   return `Vence em ${n} dias`;
 }
+
+/** Momento exato (não só o dia), no relógio da pessoa. */
+export function formatMoment(iso?: string | null): string {
+  const d = new Date(iso ?? NaN);
+  return isNaN(+d) ? '' : d.toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+}
