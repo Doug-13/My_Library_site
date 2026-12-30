@@ -20,7 +20,7 @@ interface Home {
   reading: ReadingBook[];
   gettingStarted: { steps: { key: string; title: string; done: boolean; action: string }[]; done: number; total: number };
 }
-interface Tip { googleId?: string; title: string; authors?: string[]; thumbnail?: string; categories?: string[]; description?: string; isbn?: string; page_count?: number; reason?: string }
+interface Tip { googleId?: string; title: string; authors?: string[]; thumbnail?: string; categories?: string[]; description?: string; isbn?: string; page_count?: number; reason?: string; readers?: number }
 
 const STEP_LINK: Record<string, string> = { genres: '/perfil', add_book: '/acervo', library: '/acervo', find_friends: '/amigos', invite: '/perfil#convite' };
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
@@ -34,7 +34,7 @@ function headline({ streak }: Home): [string, string] {
 
 export default function Start() {
   useTitle('Início');
-  const { _id: me, nome_completo } = useProfile();
+  const { _id: me } = useProfile();
   const { data, error, loading, reload } = useLoad(me, () => api.get<Home>(`/engagement/${me}/home`));
   const books = useLoad(me, () => api.get<PersonalBook[]>(`/books/${me}/with-loans`));
   const [goal, setGoal] = useState(false);
@@ -50,7 +50,7 @@ export default function Start() {
       <section className="wall">
         {now?.image_url && <img key={now.image_url} className="glow" src={coverUrl(now.image_url)} alt="" onError={(e) => { e.currentTarget.hidden = true; }} />}
         <header>
-          <div><p>Olá, {nome_completo.split(' ')[0]}</p><h1>{title}</h1></div>
+          <h1>{title}</h1>
           <p>{detail}</p>
         </header>
         <div className="board">
@@ -137,7 +137,7 @@ export default function Start() {
 function GoalShelf({ year, target, completed, books }: { year: number; target: number; completed: number; books: PersonalBook[] }) {
   const left = target - completed;
   const text = `${completed} de ${plural(target, 'livro', 'livros')}. ${left > 0 ? `${left === 1 ? 'Falta' : 'Faltam'} ${left}.` : 'Meta cumprida.'}`;
-  if (target > 30) return <Meter big label={text} value={completed} max={target} />;
+  if (target > 18) return <Meter big label={text} value={completed} max={target} />;
   const finished = books.filter((b) => b.status === 'lido' && (b.readingEndDate ?? String(year)).startsWith(String(year)));
   return (
     <>
@@ -190,6 +190,16 @@ function GoalDialog({ year, target, onClose, onSaved }: { year: number; target?:
   );
 }
 
+/** Quantas pessoas do Bibliotech têm o livro na estante. */
+function Readers({ n }: { n: number }) {
+  return (
+    <span className="readers">
+      <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9Zm0 2c-4.4 0-8.5 2.2-8.5 5.5V21h17v-1.5C20.5 16.2 16.4 14 12 14Z" fill="currentColor" /></svg>
+      {plural(n, 'pessoa tem', 'pessoas têm')}
+    </span>
+  );
+}
+
 /** Indicações carregam à parte: dependem do Google Books e podem demorar ou falhar. */
 function Tips() {
   const { _id: me } = useProfile();
@@ -209,15 +219,16 @@ function Tips() {
   if (loading) return <section><h2>Indicações para você</h2><Loading /></section>;
   if (!data) return <section><h2>Indicações para você</h2><LoadError message={error!} retry={reload} /></section>;
   const shelf = (title: string, tips: Tip[]) => tips.length > 0 && (
-    <section className={tips.length > 6 ? 'whole' : ''}>
+    <section>
       <h2>{title}</h2>
-      <ul className={tips.length <= 6 ? 'grid few' : 'grid tips'}>
+      <ul className={tips.length <= 6 ? 'grid few line' : 'grid tips line'}>
         {tips.map((t, i) => (
           <li key={t.googleId ?? i}>
             <button type="button" onClick={() => setOpen(t)}>
               <Cover src={t.thumbnail} title={t.title} />
               <span className="bookinfo">
                 <strong>{t.title}</strong><small>{byline(t.authors)}</small>
+                {!!t.readers && <Readers n={t.readers} />}
                 {tips.length <= 6 && (t.description || t.reason) && <span className="blurb">{t.description || t.reason}</span>}
               </span>
             </button>
@@ -229,10 +240,8 @@ function Tips() {
   return (
     <>
       {data.needsGenres && <section><h2>Indicações para você</h2><p><Link to="/perfil">Conte de quais gêneros você gosta</Link> para receber indicações.</p></section>}
-      <div className="duo">
-        {shelf('Indicações para você', data.mine)}
-        {shelf('Nas estantes de outros leitores', data.others)}
-      </div>
+      {shelf('Indicações para você', data.mine)}
+      {shelf('Nas estantes de outros leitores', data.others)}
       {open && <TipDialog key={open.title} tip={open} onClose={() => setOpen(null)} />}
     </>
   );
@@ -259,7 +268,8 @@ function TipDialog({ tip, onClose }: { tip: Tip; onClose: () => void }) {
         <Cover src={tip.thumbnail} title={tip.title} size="l" />
         <div>
           <p><strong>{byline(tip.authors)}</strong></p>
-          {tip.reason && <p className="muted">{tip.reason}</p>}
+          {!!tip.readers && <p><Readers n={tip.readers} /></p>}
+          {tip.reason && !tip.readers && <p className="muted">{tip.reason}</p>}
           {tip.description && <p className="desc">{tip.description}</p>}
         </div>
       </div>
