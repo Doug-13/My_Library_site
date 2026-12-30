@@ -44,7 +44,7 @@ button { cursor: pointer; } button:disabled { cursor: default; opacity: .55; }
 
 .cover { position: relative; display: grid; place-items: center; overflow: hidden; border-radius: 6px; background: var(--ink); color: #fff; flex: none; aspect-ratio: 2/3; }
 .cover span { padding: 10px; font-weight: 800; font-size: 14px; line-height: 1.2; text-align: center; overflow-wrap: anywhere; } .cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.cover.s { width: 36px; } .cover.s span { font-size: 0; } .cover.m { width: 100%; } .cover.l { width: 150px; }
+.cover.s { width: 36px; } .cover.s span { font-size: 0; } .cover.c { width: 72px; } .cover.c span { padding: 4px; font-size: 11px; } .cover.m { width: 100%; } .cover.l { width: 150px; }
 
 dialog { width: min(480px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); overflow-y: auto; border: 0; border-radius: 20px; padding: 0 24px 24px; background: var(--surface); color: var(--text); }
 dialog.wide { width: min(760px, calc(100vw - 24px)); } dialog::backdrop { background: rgb(17 24 39 / .55); }
@@ -118,6 +118,8 @@ table { width: 100%; border-collapse: collapse; margin-top: 8px; } th { text-ali
 
 /* Comunidades e desafios */
 .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr)); gap: 16px; margin-top: 16px; } .cards a { height: 100%; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 18px; border: 1px solid var(--border); border-radius: 16px; background: var(--surface); color: inherit; text-decoration: none; } .cards a:hover { border-color: var(--link); } .cards strong { font-size: 18px; line-height: 1.25; } .cards .meter { width: 100%; margin: 0; } .cards small:last-child, .cards .tag { margin-top: auto; }
+.cards img, .banner { display: block; width: 100%; object-fit: cover; border-radius: 10px; } .cards img { height: 110px; } .banner { max-height: 220px; margin-bottom: 16px; }
+.filebtn { position: relative; cursor: pointer; } .filebtn input { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; font-size: 0; } .filebtn:focus-within { outline: 3px solid var(--link); outline-offset: 2px; }
 .clamp { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; } .about { max-width: 70ch; white-space: pre-wrap; } .rules { list-style: decimal; padding-left: 22px; }
 .feed { max-width: 760px; } .newpost { margin: 16px 0 8px; padding: 16px; border-radius: 16px; background: var(--alt); } .newpost .chips { margin-bottom: 14px; }
 .post { padding: 18px 0; border-bottom: 1px solid var(--border); } .post p { margin: 10px 0; } .said { white-space: pre-wrap; overflow-wrap: anywhere; max-width: 70ch; } .system { padding: 10px 0; border-bottom: 1px solid var(--border); }

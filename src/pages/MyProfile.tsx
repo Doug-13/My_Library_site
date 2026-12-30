@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { Avatar } from '../components/people';
-import { Alert, Button, Field, LoadError, Loading, Select, TextArea } from '../components/ui';
+import { Alert, Button, Dialog, Field, FileButton, LoadError, Loading, Select, TextArea, usePreview } from '../components/ui';
 import { api } from '../lib/api';
 import { useAction, useLoad, useTitle } from '../lib/hooks';
 import { useProfile, useSession } from '../lib/session';
+import { removeFile, uploadImage } from '../lib/upload';
 import type { Profile, ShelfVisibility, Theme } from '../lib/types';
 
 /** Mesma lista do app (GenreOnboardingModal). */
@@ -23,6 +24,7 @@ export default function MyProfile() {
           <Preferences />
           <Invite />
           <Import />
+          <DeleteAccount />
         </div>
       </div>
     </>
@@ -44,6 +46,8 @@ function About() {
   const [done, setDone] = useState(false);
   const set = (patch: Partial<typeof f>) => { setDone(false); setF((old) => ({ ...old, ...patch })); };
   const { busy, error, run } = useAction();
+  const [file, setFile] = useState<File | null>(null);
+  const preview = usePreview(file);
   const photos = useLoad('avatars', () => api.get<{ id: string; url: string }[]>('/storage/avatars'));
   // Gêneros escolhidos no app que não estão na lista continuam aparecendo.
   const genres = [...new Set([...GENRES, ...f.generos_favoritos])];
@@ -52,14 +56,23 @@ function About() {
     <section>
       <form onSubmit={(e) => {
         e.preventDefault();
-        void run(async () => { updateProfile(await api.patch<Profile>(`/users/id/${profile._id}`, { ...f, nome_completo: f.nome_completo.trim() })); setDone(true); });
+        void run(async () => {
+          const foto_perfil = file ? await uploadImage('profile', file) : f.foto_perfil;
+          const before = profile.foto_perfil;
+          updateProfile(await api.patch<Profile>(`/users/id/${profile._id}`, { ...f, foto_perfil, nome_completo: f.nome_completo.trim() }));
+          set({ foto_perfil });
+          setFile(null);
+          setDone(true);
+          if (before !== foto_perfil) await removeFile(before);
+        });
       }}>
-        <div className="photo"><Avatar name={f.nome_completo} photo={f.foto_perfil} size="l" /><span className="stackd"><strong>{f.nome_completo}</strong><small>{profile.email}</small></span></div>
+        <div className="photo"><Avatar name={f.nome_completo} photo={preview || f.foto_perfil} size="l" /><span className="stackd"><strong>{f.nome_completo}</strong><small>{profile.email}</small></span></div>
+        <p><FileButton label="Enviar uma foto" accept="image/*" onFile={(x) => { setFile(x); setDone(false); }} /></p>
         {!!photos.data?.length && (
           <details>
-            <summary>Trocar a foto</summary>
+            <summary>Escolher uma foto pronta</summary>
             <div className="avatars" role="group" aria-label="Fotos prontas">
-              {photos.data.map((a, i) => <button key={a.id} type="button" aria-label={`Foto ${i + 1}`} aria-pressed={a.url === f.foto_perfil} onClick={() => set({ foto_perfil: a.url })}><Avatar photo={a.url} /></button>)}
+              {photos.data.map((a, i) => <button key={a.id} type="button" aria-label={`Foto ${i + 1}`} aria-pressed={!file && a.url === f.foto_perfil} onClick={() => { setFile(null); set({ foto_perfil: a.url }); }}><Avatar photo={a.url} /></button>)}
             </div>
           </details>
         )}
@@ -181,5 +194,37 @@ function Import() {
       <Alert>{error}</Alert>
       {result && <p role="status">{result.imported} livros trazidos. {result.skipped > 0 && `${result.skipped} já estavam na estante.`}</p>}
     </section>
+  );
+}
+
+function DeleteAccount() {
+  const [open, setOpen] = useState(false);
+  return (
+    <section>
+      <h2>Excluir conta</h2>
+      <p>Apaga seu perfil, seus livros e seu histórico, aqui e no app.</p>
+      <Button kind="danger" onClick={() => setOpen(true)}>Excluir minha conta</Button>
+      {open && <DeleteDialog onClose={() => setOpen(false)} />}
+    </section>
+  );
+}
+
+function DeleteDialog({ onClose }: { onClose: () => void }) {
+  const profile = useProfile();
+  const { hasPassword, deleteAccount } = useSession();
+  const [password, setPassword] = useState('');
+  const [sure, setSure] = useState('');
+  const { busy, error, run } = useAction();
+  return (
+    <Dialog title="Excluir conta" onClose={onClose}>
+      <form onSubmit={(e) => { e.preventDefault(); void run(() => deleteAccount(profile._id, password)); }}>
+        <p>Seus livros, empréstimos, anotações, amigos e conquistas são apagados. Não dá para desfazer.</p>
+        <p>Bibliotecas e comunidades que você criou passam para outra pessoa da equipe. Se só você participa, elas também são excluídas. O que você publicou em comunidades e desafios continua lá, sem o seu nome.</p>
+        {hasPassword() && <Field label="Sua senha" type="password" required autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />}
+        <Field label="Para confirmar, escreva EXCLUIR" required pattern="\s*[Ee][Xx][Cc][Ll][Uu][Ii][Rr]\s*" autoComplete="off" value={sure} onChange={(e) => setSure(e.target.value)} />
+        <Alert>{error}</Alert>
+        <footer><Button onClick={onClose}>Cancelar</Button><Button kind="danger" type="submit" disabled={busy || sure.trim().toUpperCase() !== 'EXCLUIR'}>{busy ? 'Excluindo…' : 'Excluir para sempre'}</Button></footer>
+      </form>
+    </Dialog>
   );
 }

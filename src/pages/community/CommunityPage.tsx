@@ -40,6 +40,7 @@ export default function CommunityPage() {
   return (
     <>
       <p className="back"><Link to="/comunidades">Comunidades</Link></p>
+      {c.coverImage && <img className="banner" src={c.coverImage} alt="" />}
       <div className="head">
         <h1>{c.name}</h1>
         <div className="actions">

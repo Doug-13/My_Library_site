@@ -37,7 +37,7 @@ function target(n: Notice): string | null {
 }
 
 export default function Notices() {
-  useTitle('Avisos');
+  useTitle('Mensagens');
   const { data, error, loading, reload, unread } = useNotices();
   const [filter, setFilter] = useState<Group | 'all'>('all');
   const navigate = useNavigate();
@@ -57,7 +57,7 @@ export default function Notices() {
   return (
     <>
       <div className="head">
-        <h1>Avisos</h1>
+        <h1>Mensagens</h1>
         {unread > 0 && (
           <Button disabled={action.busy} onClick={() => void action.run(async () => { await Promise.all(data.filter(isUnread).map(read)); await reload(); })}>
             {action.busy ? 'Aguarde…' : 'Marcar tudo como lido'}
@@ -66,7 +66,7 @@ export default function Notices() {
       </div>
       <Alert>{action.error}</Alert>
       <Chips label="Tipo" value={filter} onChange={setFilter} options={[['all', 'Todos'], ['people', 'Pessoas'], ['loans', 'Empréstimos'], ['challenges', 'Desafios'], ['communities', 'Comunidades'], ['books', 'Livros']]} />
-      {rows.length === 0 ? <Empty title="Nenhum aviso"><p>Seguidores, pedidos de empréstimo e convites aparecem aqui.</p></Empty> : (
+      {rows.length === 0 ? <Empty title="Nenhuma mensagem"><p>Seguidores, pedidos de empréstimo e convites aparecem aqui.</p></Empty> : (
         <ul className="notices">
           {rows.map((n) => (
             <li key={n._id}>

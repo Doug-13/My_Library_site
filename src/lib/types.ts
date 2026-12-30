@@ -40,6 +40,8 @@ export interface PersonalBook {
   genre?: string;
   notes?: string;
   book_format?: 'physical' | 'pdf';
+  pdf_url?: string;
+  pdf_name?: string;
   loans: PersonalLoan[];
 }
 

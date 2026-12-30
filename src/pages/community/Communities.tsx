@@ -47,6 +47,7 @@ export default function Communities() {
           {shown.map((c) => (
             <li key={c._id}>
               <Link to={`/comunidades/${c._id}`}>
+                {c.coverImage && <img src={c.coverImage} alt="" loading="lazy" />}
                 <strong>{c.name}</strong>
                 <span className="clamp">{c.description}</span>
                 <small>{c.memberCount} {c.memberCount === 1 ? 'membro' : 'membros'}{c.category && `, ${c.category}`}</small>

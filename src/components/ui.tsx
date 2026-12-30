@@ -1,6 +1,7 @@
 import {
   useEffect,
   useId,
+  useMemo,
   useRef,
   type ButtonHTMLAttributes,
   type InputHTMLAttributes,
@@ -112,7 +113,7 @@ export function Tag({ tone = 'neutral', children }: { tone?: 'neutral' | 'good' 
   return <span className={`tag ${tone}`}>{children}</span>;
 }
 
-export function Cover({ src, title, size = 'm' }: { src?: string; title: string; size?: 's' | 'm' | 'l' }) {
+export function Cover({ src, title, size = 'm' }: { src?: string; title: string; size?: 's' | 'c' | 'm' | 'l' }) {
   const url = src?.replace(/^http:/, 'https:');
   return (
     <span className={`cover ${size}`} aria-hidden="true">
@@ -152,5 +153,21 @@ export function Meter({ label, note, value, max, big }: { label: string; note?: 
       <span><span>{label}</span>{note && <b className="num">{note}</b>}</span>
       <i aria-hidden="true"><i style={{ width: `${pct}%` }} /></i>
     </span>
+  );
+}
+
+/** Endereço temporário para mostrar um arquivo escolhido antes de enviar. */
+export function usePreview(file: File | null): string {
+  const url = useMemo(() => (file ? URL.createObjectURL(file) : ''), [file]);
+  useEffect(() => () => { if (url) URL.revokeObjectURL(url); }, [url]);
+  return url;
+}
+
+export function FileButton({ label, accept, onFile }: { label: string; accept: string; onFile: (f: File) => void }) {
+  return (
+    <label className="btn plain filebtn">
+      {label}
+      <input type="file" accept={accept} onChange={(e) => { const f = e.target.files?.[0]; if (f) onFile(f); e.target.value = ''; }} />
+    </label>
   );
 }

@@ -4,9 +4,10 @@ import { addDays, today } from '../lib/dates';
 import { useAction } from '../lib/hooks';
 import { useProfile } from '../lib/session';
 import { known } from '../lib/text';
+import { removeFile, uploadImage, uploadPdf } from '../lib/upload';
 import type { PersonalBook, ReadingStatus } from '../lib/types';
 import { BookLookup } from './BookLookup';
-import { Alert, Button, Dialog, Field, Select, TextArea } from './ui';
+import { Alert, Button, Cover, Dialog, Field, FileButton, Select, TextArea, usePreview } from './ui';
 
 export const STATUS: [ReadingStatus, string][] = [['não lido', 'Não lido'], ['lendo', 'Lendo'], ['lido', 'Lido']];
 
@@ -28,13 +29,27 @@ export function BookDialog({ book, shelves, onClose, onSaved }: { book?: Persona
     notes: book?.notes ?? '',
   });
   const set = (patch: Partial<typeof f>) => setF((old) => ({ ...old, ...patch }));
-  const { busy, error, run } = useAction();
+  const { busy, error, run, setError } = useAction();
+  const [format, setFormat] = useState(book?.book_format ?? 'physical');
+  const [cover, setCover] = useState<File | null>(null);
+  const [pdf, setPdf] = useState<File | null>(null);
+  const [sent, setSent] = useState<number | null>(null);
+  const preview = usePreview(cover);
+  const isPdf = format === 'pdf';
 
   const save = () => run(async () => {
+    if (isPdf && !pdf && !book?.pdf_url) throw new Error('Escolha o arquivo PDF.');
+    // Se o envio de um arquivo falhar, nada é gravado e dá para tentar de novo.
+    const image_url = cover ? await uploadImage('book-cover', cover) : f.image_url;
+    const file = isPdf && pdf ? await uploadPdf(pdf, setSent).finally(() => setSent(null)) : {};
+    const all = { ...f, image_url };
     // Campos vazios saem do pedido ao criar, para valerem os padrões do servidor ("Outros" etc.).
-    const body = book ? f : Object.fromEntries(Object.entries(f).filter(([, v]) => v !== '' && v !== 0));
-    if (book) await api.put(`/books/${book._id}`, body);
-    else await api.post('/books', { ...body, owner_id: me, book_format: 'physical' });
+    const body = book ? all : Object.fromEntries(Object.entries(all).filter(([, v]) => v !== '' && v !== 0));
+    if (book) {
+      await api.put(`/books/${book._id}`, { ...body, ...(isPdf && pdf ? { book_format: 'pdf', ...file } : {}) });
+      if (cover) await removeFile(book.image_url);
+      if (isPdf && pdf) await removeFile(book.pdf_url);
+    } else await api.post('/books', { ...body, ...file, owner_id: me, book_format: format });
     await onSaved();
   });
 
@@ -42,6 +57,27 @@ export function BookDialog({ book, shelves, onClose, onSaved }: { book?: Persona
     <Dialog wide title={book ? 'Editar livro' : 'Adicionar livro'} onClose={onClose}>
       {!book && <BookLookup onPick={({ category, ...b }) => set({ ...b, genre: category })} />}
       <form onSubmit={(e) => { e.preventDefault(); void save(); }}>
+        {!book && (
+          <Select label="Formato" value={format} onChange={(e) => setFormat(e.target.value as 'physical' | 'pdf')}>
+            <option value="physical">Livro físico</option>
+            <option value="pdf">PDF para ler no Bibliotech</option>
+          </Select>
+        )}
+        {isPdf && (
+          <div className="note">
+            <span>{sent !== null ? `Enviando o PDF: ${sent}%` : pdf?.name ?? book?.pdf_name ?? 'Nenhum arquivo escolhido'}</span>
+            <FileButton label={pdf || book?.pdf_url ? 'Trocar PDF' : 'Escolher PDF'} accept="application/pdf,.pdf" onFile={(x) => {
+              if (!/\.pdf$/i.test(x.name)) { setError('Escolha um arquivo PDF.'); return; }
+              setError('');
+              setPdf(x);
+              if (!f.title) set({ title: x.name.replace(/\.pdf$/i, '').replace(/[_-]+/g, ' ') });
+            }} />
+          </div>
+        )}
+        <div className="photo">
+          <Cover src={preview || f.image_url} title={f.title || 'Capa'} size="c" />
+          <FileButton label={preview || f.image_url ? 'Trocar capa' : 'Enviar capa'} accept="image/*" onFile={setCover} />
+        </div>
         <div className="cols">
           <Field label="Título" required value={f.title} onChange={(e) => set({ title: e.target.value })} />
           <Field label="Autor" required value={f.author} onChange={(e) => set({ author: e.target.value })} />

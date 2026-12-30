@@ -1,7 +1,11 @@
 import {
   createUserWithEmailAndPassword,
+  deleteUser,
+  EmailAuthProvider,
   GoogleAuthProvider,
   onAuthStateChanged,
+  reauthenticateWithCredential,
+  reauthenticateWithPopup,
   sendPasswordResetEmail,
   signInWithEmailAndPassword,
   signInWithPopup,
@@ -28,6 +32,8 @@ const MESSAGES: Record<string, string> = {
   'auth/email-already-in-use': 'Já existe uma conta com este e-mail. Entre com ela.',
   'auth/weak-password': 'Use uma senha com pelo menos 6 caracteres.',
   'auth/too-many-requests': 'Muitas tentativas. Aguarde alguns minutos.',
+  'auth/popup-closed-by-user': 'A janela do Google foi fechada antes de confirmar.',
+  'auth/user-mismatch': 'Escolha a mesma conta do Google que você usa aqui.',
   'auth/network-request-failed': 'Sem conexão. Confira sua internet.',
   'auth/popup-blocked': 'O navegador bloqueou a janela do Google. Libere pop-ups e tente de novo.',
   'auth/unauthorized-domain': 'Este endereço ainda não foi autorizado no Firebase.',
@@ -100,6 +106,18 @@ function useSessionValue() {
     },
     resetPassword: (email: string) => friendly(sendPasswordResetEmail(auth, email.trim())),
     signOut: () => signOut(auth),
+    /** Quem entra só com o Google não tem senha para confirmar. */
+    hasPassword: () => !!auth.currentUser?.providerData.some((p) => p.providerId === 'password'),
+    deleteAccount: async (id: string, password: string) => {
+      const user = auth.currentUser!;
+      // Confirma a identidade antes de apagar qualquer coisa; o Firebase também exige login recente.
+      await friendly(password
+        ? reauthenticateWithCredential(user, EmailAuthProvider.credential(user.email!, password))
+        : reauthenticateWithPopup(user, new GoogleAuthProvider()));
+      await api.del(`/users/id/${id}`);
+      // Os dados já saíram. Se o login resistir, ao menos encerramos a sessão.
+      await deleteUser(user).catch(() => signOut(auth));
+    },
   };
 }
 

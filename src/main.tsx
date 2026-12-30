@@ -102,7 +102,7 @@ createRoot(document.getElementById('root')!).render(
               <Route path="comunidades/:communityId" element={<CommunityPage />} />
               <Route path="desafios" element={<Challenges />} />
               <Route path="desafios/:challengeId" element={<ChallengePage />} />
-              <Route path="avisos" element={<Notices />} />
+              <Route path="mensagens" element={<Notices />} />
               <Route path="bibliotecas" element={<Libraries />} />
             </Route>
             <Route path="b/:libraryId" element={<LibraryLayout />}>

@@ -7,6 +7,7 @@ import { formatDay, today } from '../lib/dates';
 import { useAction, useLoad, useTitle } from '../lib/hooks';
 import { useProfile } from '../lib/session';
 import { known } from '../lib/text';
+import { removeFile } from '../lib/upload';
 import type { JournalEntry, PersonalBook, PersonalLoan, ReadingStatus } from '../lib/types';
 
 export default function BookPage() {
@@ -41,6 +42,7 @@ export default function BookPage() {
           {known(book.description) && <p className="desc">{book.description}</p>}
           {book.notes && <p><b>Observações:</b> {book.notes}</p>}
           <div className="actions">
+            {book.pdf_url && <a className="btn primary" href={book.pdf_url} target="_blank" rel="noreferrer">Ler PDF</a>}
             {!loan && book.book_format !== 'pdf' && <Button onClick={() => setView('lend')}>Emprestar</Button>}
             <Button onClick={() => setView('edit')}>Editar</Button>
             <Button kind="quiet" onClick={() => setView('delete')}>Excluir</Button>
@@ -61,7 +63,7 @@ export default function BookPage() {
       {view === 'edit' && <BookDialog book={book} shelves={[]} onClose={() => setView(null)} onSaved={saved} />}
       {view === 'lend' && <LendDialog book={book} onClose={() => setView(null)} onSaved={saved} />}
       {view === 'delete' && (
-        <Confirm title="Excluir livro" action="Excluir" onClose={() => setView(null)} onConfirm={async () => { await api.del(`/books/${book._id}`); navigate('/acervo'); }}>
+        <Confirm title="Excluir livro" action="Excluir" onClose={() => setView(null)} onConfirm={async () => { await api.del(`/books/${book._id}`); await Promise.all([removeFile(book.pdf_url), removeFile(book.image_url)]); navigate('/acervo'); }}>
           <b>{book.title}</b> sai da sua estante aqui e no app. Não dá para desfazer.
         </Confirm>
       )}
