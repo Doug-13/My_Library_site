@@ -74,8 +74,15 @@ function useSessionValue() {
     [loadProfile],
   );
 
+  // Aparência escolhida no perfil (a mesma preferência do app).
+  const theme = state.status === 'in' ? state.profile.theme : undefined;
+  useEffect(() => {
+    document.documentElement.style.colorScheme = theme === 'light' || theme === 'dark' ? theme : '';
+  }, [theme]);
+
   return {
     state,
+    updateProfile: (patch: Partial<Profile>) => setState((s) => (s.status === 'in' ? { ...s, profile: { ...s.profile, ...patch } } : s)),
     retry: () => auth.currentUser && loadProfile(auth.currentUser),
     signIn: (email: string, password: string) => friendly(signInWithEmailAndPassword(auth, email.trim(), password)),
     signUp: async (name: string, email: string, password: string) => {

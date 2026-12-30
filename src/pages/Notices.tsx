@@ -29,7 +29,9 @@ function text(n: Notice): string {
 function target(n: Notice): string | null {
   switch (group(n)) {
     case 'loans': return n.messageType === 'loanRequest' ? `/acervo${qs({ q: n.titleBook ?? '' })}` : '/emprestimos';
-    case 'communities': case 'challenges': return null;
+    case 'communities': return n.challenge_id ? `/comunidades/${n.challenge_id}` : '/comunidades';
+    // O convite se aceita na lista; antes disso a página do desafio é fechada.
+    case 'challenges': return n.challenge_id && n.messageType !== 'challengeInvite' ? `/desafios/${n.challenge_id}` : '/desafios';
     default: return n.user_id ? `/pessoas/${n.user_id}` : null;
   }
 }

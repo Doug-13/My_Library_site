@@ -143,3 +143,14 @@ export function Chips<T extends string>({ label, value, options, onChange }: { l
     </div>
   );
 }
+
+/** Barra de progresso com o texto ao lado, legível sem depender da cor. */
+export function Meter({ label, note, value, max, big }: { label: string; note?: string; value: number; max: number; big?: boolean }) {
+  const pct = max > 0 ? Math.min(100, Math.max(0, (value / max) * 100)) : 0;
+  return (
+    <span className={big ? 'meter big' : 'meter'}>
+      <span><span>{label}</span>{note && <b className="num">{note}</b>}</span>
+      <i aria-hidden="true"><i style={{ width: `${pct}%` }} /></i>
+    </span>
+  );
+}

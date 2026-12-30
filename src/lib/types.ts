@@ -1,8 +1,11 @@
-export interface Profile {
-  _id: string;
-  nome_completo: string;
+export type Theme = 'light' | 'dark' | 'system';
+export interface Profile extends Person {
+  idFirebase: string;
   email: string;
-  foto_perfil?: string;
+  telefone?: string;
+  endereco?: string;
+  theme?: Theme;
+  notifications?: { push: boolean; email: boolean; loanRequests: boolean; returns: boolean; friends: boolean };
 }
 
 // ===== Biblioteca pessoal (mesmos dados do app) =====
@@ -17,6 +20,12 @@ export interface PersonalLoan {
 export type ReadingStatus = 'não lido' | 'lendo' | 'lido';
 export interface PersonalBook {
   _id: string;
+  owner_id?: string;
+  currentPage?: number;
+  rating?: number;
+  review?: string;
+  readingStartDate?: string | null;
+  readingEndDate?: string | null;
   title: string;
   author: string;
   isbn?: string;
@@ -195,5 +204,69 @@ export interface JournalEntry {
   visibility: 'public' | 'private';
   content: string;
   page?: number;
+  createdAt: string;
+}
+
+// ===== Comunidades =====
+export type CommunityRole = 'owner' | 'moderator' | 'member';
+export interface Community {
+  _id: string;
+  name: string;
+  description: string;
+  type: 'open' | 'closed' | 'private';
+  category?: string;
+  rules?: string[];
+  joinQuestions?: string[];
+  coverImage?: string;
+  ownerId: string;
+  memberCount: number;
+  postCount: number;
+  membership?: { role: CommunityRole } | null;
+}
+export interface Paged<T> { data: T[]; meta: { total: number; page: number; limit: number; totalPages: number } }
+export interface CommunityPost {
+  _id: string;
+  authorId: Person | null;
+  type: 'text' | 'book' | 'poll' | 'progress';
+  content: string;
+  bookId?: { _id: string; title: string; author: string; image_url?: string } | null;
+  pollOptions?: { id: string; text: string; votes: number }[];
+  userVote?: string | null;
+  pollEndsAt?: string | null;
+  currentPage?: number | null;
+  totalPages?: number | null;
+  likesCount: number;
+  commentsCount: number;
+  createdAt: string;
+}
+export interface PostComment { _id: string; authorId: Person | null; content: string; createdAt: string; replies?: PostComment[] }
+
+// ===== Desafios =====
+export interface Challenge {
+  _id: string;
+  title: string;
+  description?: string;
+  type: 'group_reading' | 'books_per_month';
+  mode: 'competitive' | 'collaborative';
+  targetValue?: number;
+  startDate: string;
+  endDate: string;
+  creatorId: string;
+  creatorName: string;
+  /** Só os 5 mais adiantados. */
+  participants: { userId: string; name: string; photo: string | null; progressValue: number }[];
+  participantsCount: number;
+  bookId?: string;
+  bookTitle: string | null;
+  bookAuthor: string | null;
+  bookCover: string | null;
+  bookPageCount: number | null;
+}
+export interface ChallengePost {
+  _id: string;
+  userId?: Person | null;
+  type: 'system' | 'review' | 'commentary' | 'progress';
+  content: string;
+  progressValue?: number | null;
   createdAt: string;
 }

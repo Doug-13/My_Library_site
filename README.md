@@ -2,7 +2,11 @@
 
 Site do Bibliotech (React + Vite). Usa a mesma conta e a mesma API do app.
 
-- **Meus livros / Meus empréstimos**: a biblioteca pessoal, com os mesmos dados do app.
+- **Início**: sequência de leitura, meta do ano, livros em andamento e indicações.
+- **Meus livros / Meus empréstimos**: a biblioteca pessoal, com progresso, nota, resenha e diário de cada livro.
+- **Amigos / Avisos**: seguir leitores, ver estantes, pedir livros emprestados.
+- **Comunidades / Desafios**: publicações, enquetes, comentários, leitura em grupo e ranking.
+- **Estatísticas / Perfil**: conquistas, pontos, preferências, convites e importação do Goodreads.
 - **Bibliotecas**: gestão de bibliotecas reais, com acervo, exemplares (tombo), leitores, empréstimos, renovação, devolução, atrasos, regras e equipe.
 
 ## Rodar no computador (PowerShell)

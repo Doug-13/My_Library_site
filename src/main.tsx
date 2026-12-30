@@ -10,11 +10,19 @@ import Home from './pages/Home';
 import Login from './pages/Login';
 import './styles.css';
 
+const Start = lazy(() => import('./pages/Start'));
+const Stats = lazy(() => import('./pages/Stats'));
+const MyProfile = lazy(() => import('./pages/MyProfile'));
+const BookPage = lazy(() => import('./pages/BookPage'));
 const MyBooks = lazy(() => import('./pages/MyBooks'));
 const MyLoans = lazy(() => import('./pages/MyLoans'));
 const Friends = lazy(() => import('./pages/Friends'));
 const PersonPage = lazy(() => import('./pages/PersonPage'));
 const Notices = lazy(() => import('./pages/Notices'));
+const Communities = lazy(() => import('./pages/community/Communities'));
+const CommunityPage = lazy(() => import('./pages/community/CommunityPage'));
+const Challenges = lazy(() => import('./pages/challenge/Challenges'));
+const ChallengePage = lazy(() => import('./pages/challenge/ChallengePage'));
 const Libraries = lazy(() => import('./pages/Libraries'));
 const LibraryLayout = lazy(() => import('./pages/library/Layout'));
 const Dashboard = lazy(() => import('./pages/library/Dashboard'));
@@ -45,7 +53,7 @@ function Starting() {
 function Guest() {
   const { state } = useSession();
   const location = useLocation();
-  if (state.status === 'in') return <Navigate to={location.state?.from ?? '/acervo'} replace />;
+  if (state.status === 'in') return <Navigate to={location.state?.from ?? '/inicio'} replace />;
   // 'loading' e 'error' só trocam a tela depois do login, para não piscar a página inicial.
   return state.status === 'error' ? <Failed /> : <Outlet />;
 }
@@ -82,10 +90,18 @@ createRoot(document.getElementById('root')!).render(
           </Route>
           <Route element={<Member />}>
             <Route element={<Framed />}>
+              <Route path="inicio" element={<Start />} />
               <Route path="acervo" element={<MyBooks />} />
+              <Route path="acervo/:bookId" element={<BookPage />} />
+              <Route path="estatisticas" element={<Stats />} />
+              <Route path="perfil" element={<MyProfile />} />
               <Route path="emprestimos" element={<MyLoans />} />
               <Route path="amigos" element={<Friends />} />
               <Route path="pessoas/:personId" element={<PersonPage />} />
+              <Route path="comunidades" element={<Communities />} />
+              <Route path="comunidades/:communityId" element={<CommunityPage />} />
+              <Route path="desafios" element={<Challenges />} />
+              <Route path="desafios/:challengeId" element={<ChallengePage />} />
               <Route path="avisos" element={<Notices />} />
               <Route path="bibliotecas" element={<Libraries />} />
             </Route>

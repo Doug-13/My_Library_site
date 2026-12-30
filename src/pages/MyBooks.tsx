@@ -1,15 +1,14 @@
 import { useMemo, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
-import { BookLookup } from '../components/BookLookup';
-import { Alert, Button, Chips, Confirm, Cover, Dialog, Empty, Field, LoadError, Loading, Search, Select, Tag, TextArea } from '../components/ui';
+import { Link, useSearchParams } from 'react-router-dom';
+import { BookDialog, STATUS } from '../components/BookDialogs';
+import { Button, Chips, Cover, Empty, LoadError, Loading, Search, Tag } from '../components/ui';
 import { api } from '../lib/api';
-import { addDays, formatDay, today } from '../lib/dates';
-import { useAction, useLoad, useTitle } from '../lib/hooks';
+import { today } from '../lib/dates';
+import { useLoad, useTitle } from '../lib/hooks';
 import { useProfile } from '../lib/session';
-import { fold, known } from '../lib/text';
+import { fold } from '../lib/text';
 import type { PersonalBook, ReadingStatus } from '../lib/types';
 
-const STATUS: [ReadingStatus, string][] = [['não lido', 'Não lido'], ['lendo', 'Lendo'], ['lido', 'Lido']];
 const STEP = 60;
 export const openLoan = (b: PersonalBook) => b.loans.find((l) => l.status === 'Pendente');
 
@@ -22,7 +21,7 @@ export default function MyBooks() {
   const [status, setStatus] = useState<ReadingStatus | 'todos' | 'emprestado'>('todos');
   const [shelf, setShelf] = useState('');
   const [limit, setLimit] = useState(STEP);
-  const [form, setForm] = useState<PersonalBook | 'new' | null>(null);
+  const [form, setForm] = useState(false);
 
   const shelves = useMemo(
     () => [...new Set((books ?? []).map((b) => b.prateleira?.trim()).filter((s): s is string => !!s))].sort((a, b) => a.localeCompare(b, 'pt-BR')),
@@ -43,7 +42,7 @@ export default function MyBooks() {
     <>
       <div className="head">
         <h1>Meus livros <span className="count">{books.length}</span></h1>
-        <Button kind="primary" onClick={() => setForm('new')}>Adicionar livro</Button>
+        <Button kind="primary" onClick={() => setForm(true)}>Adicionar livro</Button>
       </div>
       {books.length === 0 ? (
         <Empty title="Sua estante está vazia"><p>Adicione o primeiro livro pelo título ou pelo ISBN.</p></Empty>
@@ -65,13 +64,13 @@ export default function MyBooks() {
               const loan = openLoan(b);
               return (
                 <li key={b._id}>
-                  <button type="button" onClick={() => setForm(b)}>
+                  <Link to={`/acervo/${b._id}`}>
                     <Cover src={b.image_url} title={b.title} />
                     <strong>{b.title}</strong>
                     <small>{b.author}</small>
                     {loan ? <Tag tone={loan.returnDate.slice(0, 10) < today() ? 'bad' : 'warn'}>Com {loan.borrowerName}</Tag>
                       : b.status && b.status !== 'não lido' && <Tag tone={b.status === 'lido' ? 'good' : 'info'}>{b.status === 'lido' ? 'Lido' : 'Lendo'}</Tag>}
-                  </button>
+                  </Link>
                 </li>
               );
             })}
@@ -79,108 +78,7 @@ export default function MyBooks() {
           {shown.length > limit && <p className="center"><Button onClick={() => setLimit(limit + STEP)}>Mostrar mais</Button></p>}
         </>
       )}
-      {form && <BookDialog book={form === 'new' ? undefined : form} shelves={shelves} onClose={() => setForm(null)} onSaved={async () => { await reload(); setForm(null); }} />}
+      {form && <BookDialog shelves={shelves} onClose={() => setForm(false)} onSaved={async () => { await reload(); setForm(false); }} />}
     </>
-  );
-}
-
-function BookDialog({ book, shelves, onClose, onSaved }: { book?: PersonalBook; shelves: string[]; onClose: () => void; onSaved: () => Promise<void> }) {
-  const { _id: me } = useProfile();
-  const [f, setF] = useState({
-    title: book?.title ?? '',
-    author: book?.author ?? '',
-    isbn: known(book?.isbn),
-    publisher: known(book?.publisher),
-    publishedDate: known(book?.publishedDate),
-    description: known(book?.description),
-    image_url: book?.image_url ?? '',
-    page_count: book?.page_count ?? 0,
-    genre: book?.genre ?? '',
-    prateleira: book?.prateleira ?? '',
-    status: (book?.status ?? 'não lido') as ReadingStatus,
-    visibility: book?.visibility ?? 'private',
-    notes: book?.notes ?? '',
-  });
-  const set = (patch: Partial<typeof f>) => setF((old) => ({ ...old, ...patch }));
-  const { busy, error, run } = useAction();
-  const [view, setView] = useState<'form' | 'lend' | 'delete'>('form');
-  const loan = book && openLoan(book);
-
-  const save = () => run(async () => {
-    // Campos vazios saem do pedido ao criar, para valerem os padrões do servidor ("Outros" etc.).
-    const body = book ? f : Object.fromEntries(Object.entries(f).filter(([, v]) => v !== '' && v !== 0));
-    if (book) await api.put(`/books/${book._id}`, body);
-    else await api.post('/books', { ...body, owner_id: me, book_format: 'physical' });
-    await onSaved();
-  });
-
-  if (book && view === 'lend') return <LendDialog book={book} onClose={() => setView('form')} onSaved={onSaved} />;
-  if (book && view === 'delete') {
-    return (
-      <Confirm title="Excluir livro" action="Excluir" onClose={() => setView('form')} onConfirm={async () => { await api.del(`/books/${book._id}`); await onSaved(); }}>
-        <b>{book.title}</b> sai da sua estante aqui e no app. Não dá para desfazer.
-      </Confirm>
-    );
-  }
-  return (
-    <Dialog wide title={book ? 'Editar livro' : 'Adicionar livro'} onClose={onClose}>
-      {!book && <BookLookup onPick={({ category, ...b }) => set({ ...b, genre: category })} />}
-      {loan && (
-        <div className="note">
-          <span>Emprestado para <b>{loan.borrowerName}</b>, volta em {formatDay(loan.returnDate)}.</span>
-          <Button disabled={busy} onClick={() => run(async () => { await api.patch(`/loans/${loan._id}`, { status: 'Devolvido' }); await onSaved(); })}>Registrar devolução</Button>
-        </div>
-      )}
-      <form onSubmit={(e) => { e.preventDefault(); void save(); }}>
-        <div className="cols">
-          <Field label="Título" required value={f.title} onChange={(e) => set({ title: e.target.value })} />
-          <Field label="Autor" required value={f.author} onChange={(e) => set({ author: e.target.value })} />
-          <Field label="Prateleira" list="shelves" value={f.prateleira} onChange={(e) => set({ prateleira: e.target.value })} />
-          <Field label="Gênero" value={f.genre} onChange={(e) => set({ genre: e.target.value })} />
-          <Field label="ISBN" value={f.isbn} onChange={(e) => set({ isbn: e.target.value })} />
-          <Field label="Editora" value={f.publisher} onChange={(e) => set({ publisher: e.target.value })} />
-          <Select label="Leitura" value={f.status} onChange={(e) => set({ status: e.target.value as ReadingStatus })}>
-            {STATUS.map(([v, t]) => <option key={v} value={v}>{t}</option>)}
-          </Select>
-          <Select label="Quem pode ver" value={f.visibility} onChange={(e) => set({ visibility: e.target.value as 'public' | 'private' })}>
-            <option value="private">Só eu</option>
-            <option value="public">Todos no Bibliotech</option>
-          </Select>
-        </div>
-        <datalist id="shelves">{shelves.map((s) => <option key={s} value={s} />)}</datalist>
-        <TextArea label="Observações" maxLength={2000} value={f.notes} onChange={(e) => set({ notes: e.target.value })} />
-        <Alert>{error}</Alert>
-        <footer>
-          {book && <Button kind="quiet" onClick={() => setView('delete')}>Excluir</Button>}
-          {book && !loan && book.book_format !== 'pdf' && <Button onClick={() => setView('lend')}>Emprestar</Button>}
-          <Button kind="primary" type="submit" disabled={busy}>{busy ? 'Salvando…' : 'Salvar'}</Button>
-        </footer>
-      </form>
-    </Dialog>
-  );
-}
-
-function LendDialog({ book, onClose, onSaved }: { book: PersonalBook; onClose: () => void; onSaved: () => Promise<void> }) {
-  const [name, setName] = useState('');
-  const [due, setDue] = useState(addDays(today(), 30));
-  const { busy, error, run } = useAction();
-  return (
-    <Dialog title={`Emprestar ${book.title}`} onClose={onClose}>
-      <form onSubmit={(e) => {
-        e.preventDefault();
-        void run(async () => {
-          await api.post('/loans', { idBook: book._id, borrowerName: name.trim(), loanDate: today(), returnDate: due, status: 'Pendente' });
-          await onSaved();
-        });
-      }}>
-        <Field label="Para quem" required pattern=".*\S.*" autoFocus value={name} onChange={(e) => setName(e.target.value)} />
-        <Field label="Devolver até" type="date" required min={today()} value={due} onChange={(e) => setDue(e.target.value)} />
-        <Alert>{error}</Alert>
-        <footer>
-          <Button onClick={onClose}>Voltar</Button>
-          <Button kind="primary" type="submit" disabled={busy}>{busy ? 'Salvando…' : 'Emprestar'}</Button>
-        </footer>
-      </form>
-    </Dialog>
   );
 }
