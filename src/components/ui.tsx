@@ -114,7 +114,8 @@ export function Tag({ tone = 'neutral', children }: { tone?: 'neutral' | 'good' 
 }
 
 export function Cover({ src, title, size = 'm' }: { src?: string; title: string; size?: 's' | 'c' | 'm' | 'l' }) {
-  const url = src?.replace(/^http:/, 'https:');
+  // edge=curl: o Google desenha uma dobra no canto da capa.
+  const url = src?.replace(/^http:/, 'https:').replace(/&edge=curl/, '');
   return (
     <span className={`cover ${size}`} aria-hidden="true">
       <span>{title}</span>

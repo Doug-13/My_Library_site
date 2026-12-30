@@ -4,6 +4,7 @@ import { Alert, Button, Cover, Dialog, Field, LoadError, Loading, Meter } from '
 import { api } from '../lib/api';
 import { useAction, useLoad, useTitle } from '../lib/hooks';
 import { useProfile } from '../lib/session';
+import { byline } from '../lib/text';
 
 interface Home {
   streak: { current: number; longest: number; readToday: boolean; atRisk: boolean };
@@ -131,7 +132,7 @@ function Tips() {
         {tips.map((t, i) => (
           <li key={t.googleId ?? i}>
             <button type="button" onClick={() => setOpen(t)}>
-              <Cover src={t.thumbnail} title={t.title} /><strong>{t.title}</strong><small>{t.authors?.join(', ')}</small>
+              <Cover src={t.thumbnail} title={t.title} /><strong>{t.title}</strong><small>{byline(t.authors)}</small>
             </button>
           </li>
         ))}
@@ -154,7 +155,7 @@ function TipDialog({ tip, onClose }: { tip: Tip; onClose: () => void }) {
   const { busy, error, run } = useAction();
   const add = () => run(async () => {
     const body = {
-      title: tip.title, author: tip.authors?.join(', ') || 'Autor desconhecido', isbn: tip.isbn, description: tip.description,
+      title: tip.title, author: byline(tip.authors) || 'Autor desconhecido', isbn: tip.isbn, description: tip.description,
       image_url: tip.thumbnail, page_count: tip.page_count, genre: tip.categories?.[0],
     };
     await api.post('/books', {
@@ -168,7 +169,7 @@ function TipDialog({ tip, onClose }: { tip: Tip; onClose: () => void }) {
       <div className="bookhead">
         <Cover src={tip.thumbnail} title={tip.title} size="l" />
         <div>
-          <p><strong>{tip.authors?.join(', ')}</strong></p>
+          <p><strong>{byline(tip.authors)}</strong></p>
           {tip.reason && <p className="muted">{tip.reason}</p>}
           {tip.description && <p className="desc">{tip.description}</p>}
         </div>

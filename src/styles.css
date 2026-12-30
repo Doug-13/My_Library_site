@@ -65,7 +65,7 @@ dialog footer { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 
 .who { margin-left: auto; display: flex; align-items: center; gap: 12px; font-weight: 600; } .who button { border: 0; background: none; color: var(--link); min-height: 44px; }
 .libbar { display: flex; align-items: center; gap: 6px 24px; padding: 8px var(--side); background: var(--ink); color: #fff; } .libbar strong { font-size: 17px; }
 .libbar nav a:hover { background: rgb(255 255 255 / .1); } .libbar nav a.active { background: var(--yellow); color: var(--on-yellow); }
-.page { padding: 28px var(--side) 64px; } .page section { margin-top: 32px; }
+.page { padding: 28px var(--side) 64px; } .page section { margin-top: 32px; } .page section > h2:not(:last-child) { margin-bottom: 14px; }
 .head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; } .count { color: var(--muted); font-weight: 500; }
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; } .back { margin: 0 0 14px; }
 .filters { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; } .filters .search { flex: 1 1 280px; } .filters select { width: auto; max-width: 100%; }
@@ -73,7 +73,7 @@ dialog footer { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 
 .pager { display: flex; align-items: center; justify-content: center; gap: 16px; margin-top: 20px; }
 
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(150px, 44%), 1fr)); gap: 24px 18px; }
-.grid button, .grid li > a { width: 100%; display: grid; gap: 2px; justify-items: start; text-align: left; border: 0; background: none; padding: 0; color: inherit; text-decoration: none; } .grid strong { margin-top: 8px; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; } .grid :is(button, a):hover strong { text-decoration: underline; } .grid .tag { margin-top: 4px; }
+.grid button, .grid li > a { width: 100%; display: grid; gap: 2px; justify-items: start; text-align: left; border: 0; background: none; padding: 0; color: inherit; text-decoration: none; } .grid small { line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; } .grid strong { margin-top: 8px; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; } .grid :is(button, a):hover strong { text-decoration: underline; } .grid .tag { margin-top: 4px; }
 
 table { width: 100%; border-collapse: collapse; margin-top: 8px; } th { text-align: left; font-size: 14px; color: var(--muted); font-weight: 600; } th, td { padding: 10px 12px 10px 0; border-bottom: 1px solid var(--border); } td a { font-weight: 700; } .act { text-align: right; white-space: nowrap; padding-right: 0; }
 .rows a { display: flex; align-items: center; gap: 14px; padding: 10px 0; border-bottom: 1px solid var(--border); color: inherit; text-decoration: none; } .rows a:hover strong { text-decoration: underline; } .rows .tag { margin-left: auto; flex: none; }
