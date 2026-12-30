@@ -7,6 +7,7 @@ Site do Bibliotech (React + Vite). Usa a mesma conta e a mesma API do app.
 - **Amigos / Mensagens**: seguir leitores, ver estantes, pedir livros emprestados.
 - **Comunidades / Desafios**: publicações, enquetes, comentários, leitura em grupo e ranking.
 - **Estatísticas / Perfil**: conquistas, pontos, preferências, convites e importação do Goodreads.
+- **Ranking**: pódio, classificação com quem você segue, origem dos pontos e Leiturômetro, como no app. A posição também aparece no Início.
 - **Bibliotecas**: gestão de bibliotecas reais, com acervo, exemplares (tombo), leitores, empréstimos, renovação, devolução, atrasos, regras e equipe.
 
 ## Rodar no computador (PowerShell)

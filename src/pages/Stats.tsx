@@ -1,24 +1,13 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
-import { Avatar } from '../components/people';
 import { Chips, Empty, LoadError, Loading, Meter, Tag } from '../components/ui';
 import { api } from '../lib/api';
 import { monthName, today } from '../lib/dates';
 import { useLoad, useTitle } from '../lib/hooks';
+import { loadBreakdown, nf, pointRows } from '../lib/ranking';
 import { useProfile } from '../lib/session';
 import type { Badge, PersonalBook } from '../lib/types';
 
-interface Breakdown {
-  stats: { totalPoints: number; booksAdded: number; booksCompleted: number; pagesRead: number; completedLoansCount: number; friendsCount: number; currentStreak: number; challengesCompleted: number };
-  pointsBreakdown: Record<string, number>;
-}
 interface BadgeRow { badgeCode: string; badge: Badge; currentValue: number; currentLevel: number; nextTarget: number; progressPercent: number; status: 'in_progress' | 'locked' | 'completed' }
-interface Ranked { position: number; userId: string; name: string; photo: string | null; points: number; booksCompleted: number }
-
-const POINTS: [string, string][] = [
-  ['booksCompletedPoints', 'Livros terminados'], ['booksAddedPoints', 'Livros na estante'], ['pagesReadPoints', 'Páginas lidas'],
-  ['completedLoansPoints', 'Empréstimos devolvidos'], ['friendsPoints', 'Amigos'], ['challengesPoints', 'Desafios'],
-];
 
 function lastMonths(n: number): string[] {
   const [y, m] = today().split('-').map(Number);
@@ -28,12 +17,12 @@ function lastMonths(n: number): string[] {
 export default function Stats() {
   useTitle('Estatísticas');
   const { _id: me } = useProfile();
-  const [view, setView] = useState<'reading' | 'badges' | 'ranking'>('reading');
+  const [view, setView] = useState<'reading' | 'badges'>('reading');
   return (
     <>
       <div className="head"><h1>Estatísticas</h1></div>
-      <Chips label="Ver" value={view} onChange={setView} options={[['reading', 'Leitura'], ['badges', 'Conquistas'], ['ranking', 'Ranking dos amigos']]} />
-      {view === 'reading' ? <Reading me={me} /> : view === 'badges' ? <Badges me={me} /> : <Ranking me={me} />}
+      <Chips label="Ver" value={view} onChange={setView} options={[['reading', 'Leitura'], ['badges', 'Conquistas']]} />
+      {view === 'reading' ? <Reading me={me} /> : <Badges me={me} />}
     </>
   );
 }
@@ -41,7 +30,7 @@ export default function Stats() {
 function Reading({ me }: { me: string }) {
   const { data, error, loading, reload } = useLoad(me, async () => {
     const [breakdown, books, log] = await Promise.all([
-      api.get<Breakdown>(`/gamification/user-breakdown/${me}`),
+      loadBreakdown(me),
       api.get<PersonalBook[]>(`/books/${me}/with-loans`),
       api.get<{ pagesRead: number; readAt: string }[]>(`/reading-progress/user/${me}`),
     ]);
@@ -49,7 +38,7 @@ function Reading({ me }: { me: string }) {
   });
   if (loading) return <Loading />;
   if (!data) return <LoadError message={error!} retry={reload} />;
-  const { stats, pointsBreakdown, books, log } = data;
+  const { stats, books, log } = data;
   const count = (s: string) => books.filter((b) => (b.status ?? 'não lido') === s).length;
   const months = lastMonths(6).map((month) => ({ month, total: log.filter((r) => r.readAt?.startsWith(month)).reduce((sum, r) => sum + r.pagesRead, 0) }));
   const top = Math.max(1, ...months.map((m) => m.total));
@@ -82,7 +71,7 @@ function Reading({ me }: { me: string }) {
         </section>
         <section>
           <h2>Seus {stats.totalPoints} pontos</h2>
-          <dl className="facts">{POINTS.map(([k, label]) => <div key={k}><dt>{label}</dt><dd>{pointsBreakdown[k] ?? 0}</dd></div>)}</dl>
+          <dl className="facts">{pointRows(data).map((r) => <div key={r.label}><dt>{r.label}</dt><dd>{nf(r.points)}</dd></div>)}</dl>
         </section>
       </div>
     </>
@@ -104,26 +93,5 @@ function Badges({ me }: { me: string }) {
         </li>
       ))}
     </ul>
-  );
-}
-
-function Ranking({ me }: { me: string }) {
-  const { data, error, loading, reload } = useLoad(me, () => api.get<{ ranking: Ranked[] }>(`/gamification/ranking/${me}?limit=50`));
-  if (loading) return <Loading />;
-  if (!data) return <LoadError message={error!} retry={reload} />;
-  return (
-    <>
-      <ol className="ranking">
-        {data.ranking.map((r) => (
-          <li key={r.userId} className={r.userId === me ? 'mine' : ''}>
-            <b className="num">{r.position}</b>
-            <Avatar name={r.name} photo={r.photo} />
-            <span className="stackd grow"><strong>{r.userId === me ? 'Você' : <Link to={`/pessoas/${r.userId}`}>{r.name}</Link>}</strong><small>{r.booksCompleted} {r.booksCompleted === 1 ? 'livro terminado' : 'livros terminados'}</small></span>
-            <span className="num"><b>{r.points}</b> pontos</span>
-          </li>
-        ))}
-      </ol>
-      {data.ranking.length < 2 && <p className="muted">O ranking mostra quem você segue. <Link to="/amigos">Encontrar pessoas</Link></p>}
-    </>
   );
 }

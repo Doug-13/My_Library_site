@@ -1,11 +1,13 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Shelf } from '../components/Shelf';
+import { Trophy } from '../components/Trophy';
 import { Alert, Button, Cover, coverUrl, Dialog, Field, LoadError, Loading, Meter } from '../components/ui';
 import { api } from '../lib/api';
 import { today } from '../lib/dates';
 import { useAction, useLoad, useTitle } from '../lib/hooks';
 import { useProfile } from '../lib/session';
+import { loadRanking } from '../lib/ranking';
 import { byline } from '../lib/text';
 import type { PersonalBook } from '../lib/types';
 
@@ -37,6 +39,7 @@ export default function Start() {
   const { _id: me } = useProfile();
   const { data, error, loading, reload } = useLoad(me, () => api.get<Home>(`/engagement/${me}/home`));
   const books = useLoad(me, () => api.get<PersonalBook[]>(`/books/${me}/with-loans`));
+  const rank = useLoad(me, () => loadRanking(me, 1));
   const [goal, setGoal] = useState(false);
   const [paging, setPaging] = useState<ReadingBook | null>(null);
   if (loading) return <Loading />;
@@ -52,6 +55,9 @@ export default function Start() {
         <header>
           <h1>{title}</h1>
           <p>{detail}</p>
+          {rank.data?.currentUser && rank.data.total > 1 && (
+            <Link to="/ranking" className="myrank"><Trophy />Você ocupa a <b>{rank.data.currentUser.position}ª posição</b> do ranking</Link>
+          )}
         </header>
         <div className="board">
           <div className="now">
@@ -127,7 +133,7 @@ export default function Start() {
       )}
       </div>
       <Tips />
-      {paging && <PagesDialog book={paging} onClose={() => setPaging(null)} onSaved={async () => { await Promise.all([reload(), books.reload()]); setPaging(null); }} />}
+      {paging && <PagesDialog book={paging} onClose={() => setPaging(null)} onSaved={async () => { await Promise.all([reload(), books.reload(), rank.reload()]); setPaging(null); }} />}
       {goal && <GoalDialog year={data.year} target={data.goal?.target} onClose={() => setGoal(false)} onSaved={async () => { await reload(); setGoal(false); }} />}
     </>
   );

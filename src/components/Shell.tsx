@@ -6,8 +6,8 @@ import type { Library } from '../lib/types';
 import { Avatar } from './people';
 import { Dialog } from './ui';
 
-// As três páginas da estante ficam sob "Meus livros", com abas próprias.
-const SHELF = [['/acervo', 'Livros'], ['/emprestimos', 'Empréstimos'], ['/estatisticas', 'Estatísticas']];
+// As páginas da estante ficam sob "Meus livros", com abas próprias.
+const SHELF = [['/acervo', 'Livros'], ['/emprestimos', 'Empréstimos'], ['/estatisticas', 'Estatísticas'], ['/ranking', 'Ranking']];
 
 const ICONS = {
   home: 'M12 3 3 10.5V21h6v-6h6v6h6V10.5L12 3Z',
@@ -76,6 +76,7 @@ export function Shell({ children, library }: { children: ReactNode; library?: Li
       {more && (
         <Dialog title="Mais" onClose={() => setMore(false)}>
           <nav className="menu" aria-label="Mais opções" onClick={() => setMore(false)}>
+            <Link to="/ranking">Ranking</Link>
             <Link to="/desafios">Desafios</Link>
             <Link to="/bibliotecas">Bibliotecas</Link>
             <Link to="/emprestimos">Meus empréstimos</Link>

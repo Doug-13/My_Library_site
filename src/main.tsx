@@ -12,6 +12,7 @@ import './styles.css';
 
 const Start = lazy(() => import('./pages/Start'));
 const Stats = lazy(() => import('./pages/Stats'));
+const Ranking = lazy(() => import('./pages/Ranking'));
 const MyProfile = lazy(() => import('./pages/MyProfile'));
 const BookPage = lazy(() => import('./pages/BookPage'));
 const MyBooks = lazy(() => import('./pages/MyBooks'));
@@ -94,6 +95,7 @@ createRoot(document.getElementById('root')!).render(
               <Route path="acervo" element={<MyBooks />} />
               <Route path="acervo/:bookId" element={<BookPage />} />
               <Route path="estatisticas" element={<Stats />} />
+              <Route path="ranking" element={<Ranking />} />
               <Route path="perfil" element={<MyProfile />} />
               <Route path="emprestimos" element={<MyLoans />} />
               <Route path="amigos" element={<Friends />} />
