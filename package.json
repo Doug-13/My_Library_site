@@ -7,7 +7,8 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "deploy": "npm run build && npx firebase-tools deploy --only hosting"
+    "deploy": "npm run build && npx firebase-tools deploy --only hosting",
+    "deploy:pagina": "npx firebase-tools deploy --only hosting --config firebase.pagina-simples.json"
   },
   "dependencies": {
     "@fontsource-variable/archivo": "^6.0.2",
