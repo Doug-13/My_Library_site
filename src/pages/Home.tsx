@@ -105,7 +105,7 @@ export default function Home() {
           </ul>
         </article>
       </section>
-      <footer className="foot">Bibliotech: conectando pessoas e livros</footer>
+      <footer className="foot">Bibliotech: conectando pessoas e livros · <a href="/privacidade.html">Política de privacidade</a></footer>
     </div>
   );
 }

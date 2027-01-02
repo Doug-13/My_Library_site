@@ -58,6 +58,6 @@ export function useAction() {
 
 export function useTitle(title: string) {
   useEffect(() => {
-    document.title = title ? `${title} · Bibliotech` : 'Bibliotech';
+    document.title = title ? `${title} · Bibliotech` : 'Bibliotech: organize seus livros, empréstimos e leituras';
   }, [title]);
 }

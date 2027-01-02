@@ -162,7 +162,7 @@ table { width: 100%; border-collapse: collapse; margin-top: 8px; } th { text-ali
 .hero-body { padding: 24px var(--side) 0; display: grid; grid-template-columns: 1fr 1.1fr; gap: 40px; align-items: center; } .hero h1 { font-size: clamp(38px, 5.6vw, 108px); line-height: 1; letter-spacing: -.025em; } .hero p { font-size: 19px; max-width: 34ch; } .hero .actions { max-width: none; margin-top: 28px; }
 .shelf { width: 100%; height: auto; max-height: 640px; display: block; font-family: inherit; }
 .ways { display: grid; grid-template-columns: 1fr 1.3fr; } .ways article { padding: clamp(32px, 5vw, 72px) max(4vw, 16px); } .ways article:first-child { padding-left: var(--side); } .ways article:last-child { padding-right: var(--side); } .ways h2 { font-size: 30px; } .ways p { font-size: 18px; max-width: 46ch; } .ways li { padding: 12px 0; border-top: 1px solid var(--border); } .ways .real { background: var(--alt); }
-.foot { padding: 24px var(--side); background: #2d3436; color: #e3e7e8; }
+.foot { padding: 24px var(--side); background: #2d3436; color: #e3e7e8; } .foot a { color: inherit; }
 
 /* Ranking */
 .myrank { margin-left: auto; align-self: center; display: inline-flex; align-items: center; flex-wrap: wrap; gap: 0 6px; min-height: 44px; padding: 6px 18px; border-radius: 22px; background: rgb(255 255 255 / .12); color: #fff; text-decoration: none; } .myrank:hover { background: rgb(255 255 255 / .2); } .myrank .trophy { width: 20px; height: 20px; color: var(--yellow); }
